@@ -1,0 +1,68 @@
+# Household energy forecast: unusual days, explained to residents
+
+Forecasts each day's electricity use for one household at midnight, from its own meter history. It flags days outside an expected range and says in plain words which part of the home changed. It also measures how far that forecast and range can be trusted.
+
+**Report:** [`report/Household_Energy_Report.pdf`](report/Household_Energy_Report.pdf) (4 pages)
+
+![Forecast against actual daily use, 2010](report/fig_forecast_2010.svg)
+
+## Data
+[UCI dataset 235, *Individual household electric power consumption*](https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption). One house in Sceaux, near Paris, read once a minute from Dec 2006 to Nov 2010: 2,075,259 minutes, 25,979 missing. Three sub-meters cover the kitchen, the laundry room, and the water heater with air conditioner. CC BY 4.0. The data isn't included in this repo; download instructions are below.
+
+## Method
+- **Daily totals.** Minutes are summed to daily kWh. Days with under 90% of their minutes are dropped (22 of 1,440). The 60 kept days that miss a few minutes are scaled up at that day's own rate, by at most 9.9%.
+- **Time order.** Fit on Dec 2006 – Dec 2008. 2009 is used to choose the model setup and the type of range, and to calibrate the range. The model is then refit on 2006–2009 and scored once on Jan – Nov 2010.
+- **Features.** Everything is known at midnight: the previous two days' use, the same weekday 1 and 2 weeks earlier, 7- and 28-day averages, yesterday's water-heater use, weekday and time of year.
+- **Expected range.** Split-conformal: the forecast −29.6% to +37.1%, taken from the 2009 errors.
+- **Explanations.** A flagged day names a part of the home only if that part's change covers at least 30% of the forecast miss. Otherwise it says "no single part stands out".
+- **Uncertainty.** Model differences get 95% intervals from a bootstrap that resamples whole weeks.
+
+## Results (291 test days scored by all models)
+| Model | MAE kWh/day | MAPE | Gradient boosting minus this (95% interval) |
+|---|---|---|---|
+| Same weekday last week | 5.91 | 26.5% | −1.79 (−2.66 to −0.95): **clearly better** |
+| Average of the last 7 days | 4.36 | 19.0% | −0.25 (−0.66 to +0.17): **no clear difference** |
+| **Gradient boosting** | **4.12** | **17.6%** | — |
+
+- **The model is no clearly better than a plain 7-day average.** It only clearly beats "same weekday last week".
+- **The 90% range held on 86% of 2010 days, below its target.** In February it held on only 71%. A fixed-width range held 90% overall, but swung from 71% to 100% by month. Neither range copes with winter.
+- **44 days were flagged** (18 high, 26 low). For 36 of them one part of the home clearly stands out. Example: on Monday 18 Oct 2010 the house used 45 kWh against a forecast of 24. The laundry room used 10.2 kWh, against 0.8 on a usual Monday.
+
+![Accuracy by month](report/fig_accuracy_by_month.svg)
+![Resident view](report/fig_resident_view.svg)
+
+## Limitations
+- **One household.**
+- **No weather or holiday data.** Holidays show up as "low" days.
+- **"Unusual" is statistical, not a fault.**
+- **The explanation shows where the change was, not why.**
+- **The 2010 test year was opened more than once.** A first version was scored on it, and the monthly coverage check was added after seeing that version's 2010 breakdown.
+- **Untested with real residents.**
+
+## Audit log
+**v1 (3 Nov 2026):** first version.
+
+**v2 (4 Nov 2026), fixes after review:**
+- **Partly recorded days.** The 60 days with 91–99.9% of their minutes recorded were summed as if complete, so they were understated by up to 9%. They are now scaled up at that day's own rate.
+- **Wording.** Forecasts were described as made "the evening before", but they use the whole previous day, so they are made at midnight.
+- **The 7-day average.** The "5% better than a 7-day average" claim wasn't statistically supported. The report now gives 95% intervals.
+- **Range coverage.** "90% coverage" was true only on average across the year (71% in Feb, 100% in summer). The range type is now chosen on 2009 by monthly coverage, and coverage is reported month by month.
+- **Explanations.** A day was explained by its largest sub-meter change even when that change was tiny (+0.6 kWh on a 10.6 kWh miss), and "most of the difference" was claimed when one part covered only about 45% of it. Both are now guarded.
+- **Data checks.** The last partial day (26 Nov 2010) is no longer kept. The data file is verified by SHA-256. The two seasonal features are shuffled together for feature importance.
+- **Charts.** The coverage chart's bars now start at 0, and the palette is colour-blind checked.
+
+## Reproduce
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+mkdir -p data && curl -L -o data/household_power.zip "https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip"
+cd data && unzip household_power.zip && cd ..
+.venv/bin/python analysis.py      # ~30 s; writes results/ and the figures, checks the data file's SHA-256
+.venv/bin/python make_report.py   # builds the report (the PDF needs Google Chrome)
+```
+Every number in the report is read from `results/`.
+
+## Authorship
+By Haseeb Ur Rehman. The code was written with the help of an AI coding assistant.
+
+## Licence
+MIT. Haseeb Ur Rehman, 2026.

@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Household energy forecast</title>
+<style>
+:root { --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --axis:#c3c2b7; --surface:#fcfcfb; --plane:#f4f3ef;
+  --blue:#2a78d6; --blue-soft:#eaf2fc; --orange:#eb6834; --violet:#6250d6; --ok:#006300; --warn:#8a5a00; }
+@page { size: A4; margin: 14mm 15mm 13mm; }
+* { box-sizing: border-box; }
+body { font: 9.4pt/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: #fff; margin: 0; }
+h1 { font-size: 18pt; line-height: 1.15; margin: 0 0 3pt; letter-spacing: -0.2pt; }
+h2 { break-after: avoid; font-size: 11pt; margin: 13pt 0 4pt; padding-top: 6pt; border-top: 1px solid var(--grid); }
+p { margin: 3pt 0 5pt; } ul { margin: 3pt 0 5pt; padding-left: 14pt; } li { margin: 1.5pt 0; }
+.sub { color: var(--ink2); margin: 0 0 9pt; font-size: 8.8pt; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin: 6pt 0 4pt; }
+.tile { background: var(--plane); border-radius: 6px; padding: 7pt 8pt; }
+.tile b { display: block; font-size: 15pt; line-height: 1.1; margin: 1pt 0 2pt; }
+.tile .k { font-size: 7.8pt; color: var(--ink2); text-transform: uppercase; letter-spacing: .3pt; }
+.tile .d { font-size: 8pt; color: var(--ink2); }
+.flow { display: flex; gap: 0; margin: 6pt 0 2pt; font-size: 8pt; }
+.flow div { flex: 1; background: var(--blue-soft); padding: 5pt 6pt 5pt 12pt; position: relative; clip-path: polygon(0 0, calc(100% - 7pt) 0, 100% 50%, calc(100% - 7pt) 100%, 0 100%, 7pt 50%); }
+.flow div:first-child { clip-path: polygon(0 0, calc(100% - 7pt) 0, 100% 50%, calc(100% - 7pt) 100%, 0 100%); padding-left: 7pt; }
+.flow b { display: block; font-size: 8.4pt; }
+img { width: 100%; display: block; margin: 4pt 0; }
+table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 4pt 0 6pt; }
+th, td { text-align: left; padding: 3.2pt 5pt; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink2); font-weight: 600; font-size: 8pt; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.hl td { background: var(--blue-soft); }
+.ci { color: var(--ink2); font-size: 8pt; }
+.tag { font-size: 7.6pt; font-weight: 600; } .tag.ok { color: var(--ok); } .tag.warn { color: var(--warn); }
+.dot { display: inline-block; width: 7pt; height: 7pt; border-radius: 50%; margin-right: 4pt; vertical-align: -0.5pt; }
+.dot.high { background: var(--orange); } .dot.low { background: var(--violet); }
+td.bar { width: 45%; } td.bar span { display: block; height: 7pt; background: var(--blue); border-radius: 0 3px 3px 0; margin-top: 2pt; }
+.msg { background: var(--blue-soft); border-left: 3px solid var(--blue); padding: 7pt 10pt; margin: 6pt 0; border-radius: 0 6px 6px 0; }
+.note { background: var(--plane); padding: 6pt 9pt; border-radius: 6px; font-size: 8.6pt; }
+.two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12pt; }
+.page { break-before: page; } img, table, .msg, .tiles { break-inside: avoid; } code { font-size: 8pt; }
+</style></head><body>
+
+<h1>Forecasting one household's electricity use, and explaining unusual days to the people who live there</h1>
+<p class="sub">Haseeb Ur Rehman · November 2026 · data: UCI dataset 235 (CC BY 4.0) · code: github.com/HaseeburRehma/household-energy-forecast</p>
+
+<div class="tiles">
+ <div class="tile"><span class="k">Typical error</span><b>4.12 kWh</b><span class="d">per day, on days averaging 26.4 kWh (17.6%)</span></div>
+ <div class="tile"><span class="k">vs same weekday last week</span><b>1.8 kWh better</b><span class="d">95% interval 0.9 to 2.7: a real gain</span></div>
+ <div class="tile"><span class="k">vs 7-day average</span><b>0.25 kWh better</b><span class="d">95% interval -0.17 to +0.66: within noise</span></div>
+ <div class="tile"><span class="k">90% expected range</span><b>held 86%</b><span class="d">of test days; only 71% in Feb</span></div>
+</div>
+
+<h2>Question</h2>
+<p>Using only what a household's own meter has recorded up to midnight, can we forecast the day ahead well enough to tell residents
+when a day was <em>unusual</em>, and point to the part of the home behind it? And how far can that forecast be trusted?</p>
+
+<div class="flow">
+ <div><b>2.08 M minute readings</b>one house near Paris, Dec 2006 – Nov 2010</div>
+ <div><b>1,418 usable days</b>summed to kWh; gaps handled</div>
+ <div><b>Forecast at midnight</b>gradient boosting vs 2 baselines</div>
+ <div><b>Expected range</b>calibrated on 2009 errors</div>
+ <div><b>Flag and explain</b>by sub-meter, in plain words</div>
+</div>
+
+<h2>Data</h2>
+<p>UCI <em>Individual household electric power consumption</em>: one reading per minute (2,075,259 minutes, 25,979 missing).
+Three sub-meters measure the kitchen, the laundry room, and the water heater with air conditioner; "everything else" is the total minus the three.
+Over the training years the house used 26.4 kWh a day: 34.0% water heater and air con, 7.4% laundry,
+6.3% kitchen, 52.3% everything else.</p>
+<ul>
+<li>Days with under 90% of their minutes recorded are dropped (22 of 1,440). The 60 kept days that miss a few minutes are scaled up at that day's own rate (by at most 9.9%), so they aren't understated.</li>
+<li>Checks: no duplicate or missing timestamps, one clock all year (every full day has 1,440 rows), and "everything else" is never below -2.4 Wh in a minute (meter rounding).</li>
+</ul>
+
+<h2>Method</h2>
+<ul>
+<li><b>Time order is never broken.</b> Fit on Dec 2006 – Dec 2008; use 2009 to choose the model setup and calibrate the range; refit on Dec 2006 – Dec 2009; score once on Jan – Nov 2010.</li>
+<li><b>Features, all known at midnight:</b> use on the previous two days, the same weekday 1 and 2 weeks earlier, 7- and 28-day averages, yesterday's water-heater use, weekday, time of year.</li>
+<li><b>Model:</b> scikit-learn gradient boosting (the "shallow" setup won on 2009), against two baselines anyone could use: "same weekday last week" and "average of the last 7 days".</li>
+<li><b>Expected range (split-conformal):</b> the forecast -29.6% to +37.1%, from the 5th and 95th percentiles of the 2009 errors. A range scaled to the forecast was chosen over a fixed-width one because it kept monthly coverage closer to 90% in 2009.</li>
+<li><b>Explanation:</b> each part of the home is compared with its own median for the same weekday over the previous 8 weeks. A part is named only if its change covers at least 30% of the forecast miss.</li>
+<li><b>Uncertainty:</b> differences between models get 95% intervals from a bootstrap that resamples whole weeks, so neighbouring days stay together.</li>
+</ul>
+
+<div class="page"></div>
+<h2 style="border-top:0;padding-top:0;margin-top:0">Results</h2>
+<img src="fig_forecast_2010.svg" alt="Forecast against actual daily use in 2010">
+<table><tr><th>Model (same 291 test days)</th><th class=n>MAE kWh</th><th class=n>RMSE kWh</th><th class=n>MAPE</th><th class=n>Bias kWh</th><th>Gradient boosting minus this model (MAE, 95% interval)</th></tr><tr><td>Same weekday last week</td><td class=n>5.91</td><td class=n>7.98</td><td class=n>26.5%</td><td class=n>+0.61</td><td>-1.79 <span class='ci'>(-2.66 to -0.95)</span><br><span class='tag ok'>clearly better</span></td></tr><tr><td>Average of the last 7 days</td><td class=n>4.36</td><td class=n>5.91</td><td class=n>19.0%</td><td class=n>+0.41</td><td>-0.25 <span class='ci'>(-0.66 to +0.17)</span><br><span class='tag warn'>no clear difference</span></td></tr><tr class=hl><td>Gradient boosting (this project)</td><td class=n>4.12</td><td class=n>5.61</td><td class=n>17.6%</td><td class=n>+0.24</td><td>—</td></tr></table>
+<p class="ci">MAE = average size of the daily miss. Bias = forecast minus actual, averaged (positive = forecasts too high).</p>
+<img src="fig_accuracy_by_month.svg" alt="Forecast error and range coverage by month">
+<ul>
+<li><b>The model clearly beats "same weekday last week"</b>, but its edge over a plain 7-day average is within noise. For forecasting alone, the 7-day average is nearly as good.</li>
+<li>It does best in Jan, Mar, May, Jun, Jul, Aug, Oct, and is worse than the 7-day average in Feb, Apr, Sep, Nov.</li>
+<li><b>The range is not as reliable as its label.</b> It held on 86% of 2010 days, not 90%, and on only 71% in Feb.
+The fixed-width alternative held 90% overall but swung from 71% to 100% by month.
+Neither copes with winter, when use is highest and most variable. So 44 flags (18 high, 26 low) is more than the ~31 a true 90% range would give.</li>
+</ul>
+
+<div class="page"></div>
+<h2 style="border-top:0;padding-top:0;margin-top:0">What a resident would see</h2>
+<img src="fig_resident_view.svg" alt="Four weeks of daily use with one unusual day explained by sub-meter">
+<div class="msg"><b>Message:</b> "On Monday 18 October 2010 your home used 45 kWh, about 21 kWh more than expected.
+The biggest single change was the laundry room: 10.2 kWh, against 0.8 kWh on a usual Monday.
+If nothing special happened that day, it may be worth a look."</div>
+<p>The model is the easy part. The sentence is the product: a number, a reason in the resident's own terms, and something they can confirm or dismiss.
+For 8 of the 44 flagged days no single part stands out, and the message should say exactly that rather than guess.</p>
+
+<h2>Largest unusual days in 2010</h2>
+<table><tr><th>Day</th><th>Use was</th><th class=n>Actual</th><th class=n>Forecast</th><th class=n>Range</th><th>Biggest change (kWh)</th></tr><tr><td>Mon 18 Oct</td><td><span class='dot high'></span>higher</td><td class=n>45.2</td><td class=n>24.0</td><td class=n>16.9–32.9</td><td>the laundry room (+9.5)</td></tr><tr><td>Sun 21 Nov</td><td><span class='dot low'></span>lower</td><td class=n>15.0</td><td class=n>34.4</td><td class=n>24.2–47.2</td><td>everything else on the meter (-7.4)</td></tr><tr><td>Fri 27 Aug</td><td><span class='dot high'></span>higher</td><td class=n>33.8</td><td class=n>15.6</td><td class=n>11.0–21.4</td><td>the water heater and air conditioner (+8.6)</td></tr><tr><td>Thu 4 Nov</td><td><span class='dot high'></span>higher</td><td class=n>42.6</td><td class=n>24.5</td><td class=n>17.3–33.7</td><td>the laundry room (+10.4)</td></tr><tr><td>Mon 8 Mar</td><td><span class='dot high'></span>higher</td><td class=n>42.6</td><td class=n>24.7</td><td class=n>17.4–33.9</td><td>the laundry room (+7.2)</td></tr><tr><td>Sat 16 Oct</td><td><span class='dot low'></span>lower</td><td class=n>16.7</td><td class=n>33.5</td><td class=n>23.6–45.9</td><td>the water heater and air conditioner (-5.4)</td></tr><tr><td>Sun 7 Feb</td><td><span class='dot low'></span>lower</td><td class=n>27.1</td><td class=n>42.9</td><td class=n>30.2–58.8</td><td>the water heater and air conditioner (-7.0)</td></tr><tr><td>Wed 3 Feb</td><td><span class='dot high'></span>higher</td><td class=n>48.4</td><td class=n>32.8</td><td class=n>23.1–45.0</td><td>the water heater and air conditioner (+9.8)</td></tr></table>
+<div class="two"><div><h2>What the forecast relies on</h2>
+<p class="ci">How much the 2010 error grows when one input is shuffled (kWh per day)</p>
+<table><tr><td>Time of year</td><td class=bar><span style='width:100%'></span></td><td class=n>1.36</td></tr><tr><td>Yesterday's use</td><td class=bar><span style='width:72%'></span></td><td class=n>0.98</td></tr><tr><td>Average of the last 7 days</td><td class=bar><span style='width:46%'></span></td><td class=n>0.62</td></tr><tr><td>Day of the week</td><td class=bar><span style='width:31%'></span></td><td class=n>0.42</td></tr><tr><td>Average of the last 28 days</td><td class=bar><span style='width:9%'></span></td><td class=n>0.12</td></tr><tr><td>Use two days ago</td><td class=bar><span style='width:4%'></span></td><td class=n>0.06</td></tr></table></div>
+<div><h2>Audit notes (Nov 2026)</h2>
+<p class="ci">Fixed in this version: partly recorded days no longer understated; forecasts described as made at midnight (they use the full previous day);
+a part is named only when it really explains the miss; model gains reported with intervals; range coverage reported by month, not just overall.</p></div>
+</div>
+
+<h2>Limitations</h2>
+<ul>
+<li><b>One household.</b> Nothing here shows the method works for other homes.</li>
+<li><b>No weather or holiday data.</b> Temperature is the obvious missing driver of winter use, and holidays show up as "unusually low" days (New Year, August).</li>
+<li><b>"Unusual" is statistical, not a fault.</b> Guests, a party and a broken appliance look the same; only the resident can tell which.</li>
+<li><b>The explanation shows where, not why</b>, and it compares parts with their recent median, not with the forecast.</li>
+<li><b>The test year was looked at more than once.</b> A first version (a larger model with a quantile range) was scored on 2010, and the monthly coverage check was added after seeing its 2010 breakdown.
+The rules used now take only 2009 as input, but a fully clean test would need a year that was never opened, such as a second household.</li>
+<li><b>Untested with people:</b> whether residents understand or act on the message is a design question, not a modelling one.</li>
+</ul>
+<p class="ci">Reproduce: <code>python analysis.py &amp;&amp; python make_report.py</code>. The data file is checked against its SHA-256; every number here is read from <code>results/</code>.</p>
+</body></html>

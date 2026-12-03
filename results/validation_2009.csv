@@ -1,0 +1,4 @@
+setup,val_MAE_kWh,range_type_monthly_gap
+deep,4.996,"{'fixed': 0.06, 'scaled': 0.052}"
+shallow,4.548,"{'fixed': 0.06, 'scaled': 0.052}"
+shallow_on_change,4.593,"{'fixed': 0.06, 'scaled': 0.052}"

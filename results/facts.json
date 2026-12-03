@@ -1,0 +1,51 @@
+{
+  "minutes_in_file": 2075259,
+  "minutes_missing": 25979,
+  "negative_other_minutes": 1051,
+  "worst_negative_other_Wh": -2.4,
+  "days_scaled_for_missing_minutes": 60,
+  "max_scale_pct": 9.9,
+  "days_total": 1440,
+  "days_dropped_low_coverage": 22,
+  "first_day": "2006-12-17",
+  "last_day": "2010-11-25",
+  "train_days": 1104,
+  "test_days": 314,
+  "scored_days": 291,
+  "chosen_setup": "shallow",
+  "range_type": "scaled",
+  "range_type_monthly_gap_2009": {
+    "fixed": 0.06,
+    "scaled": 0.052
+  },
+  "range_fixed_kWh": [
+    -8.49,
+    10.06
+  ],
+  "range_scaled_pct": [
+    -29.6,
+    37.1
+  ],
+  "coverage_pct": 86.0,
+  "flag_high": 18,
+  "flag_low": 26,
+  "flags_with_clear_part": 36,
+  "flags_explained": 44,
+  "mean_daily_kWh_train": 26.4,
+  "share_pct_train": {
+    "kitchen": 6.3,
+    "laundry": 7.4,
+    "heater_ac": 34.0,
+    "other": 52.3
+  },
+  "gb_minus_last_week": -1.79,
+  "gb_minus_last_week_ci95": [
+    -2.66,
+    -0.95
+  ],
+  "gb_minus_7day": -0.25,
+  "gb_minus_7day_ci95": [
+    -0.66,
+    0.17
+  ]
+}

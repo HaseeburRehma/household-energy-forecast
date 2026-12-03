@@ -1,0 +1,4 @@
+model,days,MAE_kWh,RMSE_kWh,MAPE_pct,bias_kWh,MAE_vs_last_week_pct
+same_day_last_week,291,5.91,7.98,26.5,0.61,0.0
+last_7_day_average,291,4.36,5.91,19.0,0.41,-26.2
+gradient_boosting,291,4.12,5.61,17.6,0.24,-30.3

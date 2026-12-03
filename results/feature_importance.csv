@@ -1,0 +1,10 @@
+feature,MAE_increase_kWh
+time of year,1.36
+lag1,0.98
+mean7,0.62
+weekday,0.42
+mean28,0.12
+lag2,0.06
+lag7,0.04
+heater_ac_lag1,0.03
+lag14,0.0
