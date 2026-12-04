@@ -24,7 +24,7 @@ Forecasts each day's electricity use for one household at midnight, from its own
 | Average of the last 7 days | 4.36 | 19.0% | −0.25 (−0.66 to +0.17): **no clear difference** |
 | **Gradient boosting** | **4.12** | **17.6%** | — |
 
-- **The model is no clearly better than a plain 7-day average.** It only clearly beats "same weekday last week".
+- **The model is not clearly better than a plain 7-day average.** It only clearly beats "same weekday last week".
 - **The 90% range held on 86% of 2010 days, below its target.** In February it held on only 71%. A fixed-width range held 90% overall, but swung from 71% to 100% by month. Neither range copes with winter.
 - **44 days were flagged** (18 high, 26 low). For 36 of them one part of the home clearly stands out. Example: on Monday 18 Oct 2010 the house used 45 kWh against a forecast of 24. The laundry room used 10.2 kWh, against 0.8 on a usual Monday.
 
@@ -50,6 +50,8 @@ Forecasts each day's electricity use for one household at midnight, from its own
 - **Explanations.** A day was explained by its largest sub-meter change even when that change was tiny (+0.6 kWh on a 10.6 kWh miss), and "most of the difference" was claimed when one part covered only about 45% of it. Both are now guarded.
 - **Data checks.** The last partial day (26 Nov 2010) is no longer kept. The data file is verified by SHA-256. The two seasonal features are shuffled together for feature importance.
 - **Charts.** The coverage chart's bars now start at 0, and the palette is colour-blind checked.
+
+**v2.1 (5 Dec 2026):** the report now also names the moved-holiday false alarm (25–26 Feb 2010) under Limitations; typo fixed.
 
 ## Reproduce
 ```bash

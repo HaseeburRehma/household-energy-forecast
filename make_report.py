@@ -189,7 +189,8 @@ a part is named only when it really explains the miss; model gains reported with
 <h2>Limitations</h2>
 <ul>
 <li><b>One household.</b> Nothing here shows the method works for other homes.</li>
-<li><b>No weather or holiday data.</b> Temperature is the obvious missing driver of winter use, and holidays show up as "unusually low" days (New Year, August).</li>
+<li><b>No weather or holiday data.</b> Temperature is the obvious missing driver of winter use, and holidays show up as "unusually low" days (New Year, August).
+The reverse also happens: the time-of-year features learn past holidays, so when a holiday moves, normal days get flagged "high" (25–26 Feb 2010).</li>
 <li><b>"Unusual" is statistical, not a fault.</b> Guests, a party and a broken appliance look the same; only the resident can tell which.</li>
 <li><b>The explanation shows where, not why</b>, and it compares parts with their recent median, not with the forecast.</li>
 <li><b>The test year was looked at more than once.</b> A first version (a larger model with a quantile range) was scored on 2010, and the monthly coverage check was added after seeing its 2010 breakdown.
