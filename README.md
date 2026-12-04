@@ -33,7 +33,7 @@ Forecasts each day's electricity use for one household at midnight, from its own
 
 ## Limitations
 - **One household.**
-- **No weather or holiday data.** Holidays show up as "low" days.
+- **No weather or holiday data.** Holidays show up as "low" days. The reverse also happens: the day-of-year features learn past holidays, so when a holiday moves, normal days get flagged "high". Example: 25–26 Feb 2010 were flagged high because 2007 and 2008 had their lowest week around 27–28 Feb; in 2010 the dip came a week later.
 - **"Unusual" is statistical, not a fault.**
 - **The explanation shows where the change was, not why.**
 - **The 2010 test year was opened more than once.** A first version was scored on it, and the monthly coverage check was added after seeing that version's 2010 breakdown.
