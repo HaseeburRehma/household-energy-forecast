@@ -39,7 +39,8 @@ MODELS = {"same_day_last_week": "Same weekday last week", "last_7_day_average": 
           "gradient_boosting": "Gradient boosting"}
 
 plt.rcParams.update({"font.family": ["Helvetica Neue", "Arial", "DejaVu Sans"], "font.size": 9,
-                     "axes.facecolor": SURFACE, "figure.facecolor": SURFACE, "svg.fonttype": "none"})
+                     "axes.facecolor": SURFACE, "figure.facecolor": SURFACE, "svg.fonttype": "none",
+                     "svg.hashsalt": "household-energy"})  # same SVG bytes on every run
 
 
 # ---------- 1. minutes -> days ----------
@@ -341,7 +342,7 @@ def plot_forecast(T, kind, expl):
     title(fig, "Daily electricity use in the 2010 test year",
           f"Forecast for each day made at midnight from the meter's history; the band is the {kind} {LEVEL:.0%} range calibrated on 2009")
     fig.subplots_adjust(left=0.06, right=0.99, top=0.8, bottom=0.08)
-    fig.savefig(os.path.join(REP, "fig_forecast_2010.svg"))
+    fig.savefig(os.path.join(REP, "fig_forecast_2010.svg"), metadata={"Date": None})
     plt.close(fig)
 
 
@@ -371,7 +372,7 @@ def plot_accuracy(monthly, cover):
     a2.legend(frameon=False, fontsize=7.8, ncol=2, loc="upper left", bbox_to_anchor=(0, 1.13), handlelength=1.2)
     style(a2)
     fig.subplots_adjust(left=0.06, right=0.99, top=0.84, bottom=0.08, wspace=0.22)
-    fig.savefig(os.path.join(REP, "fig_accuracy_by_month.svg"))
+    fig.savefig(os.path.join(REP, "fig_accuracy_by_month.svg"), metadata={"Date": None})
     plt.close(fig)
 
 
@@ -412,7 +413,7 @@ def plot_resident(T, pick):
     a2.legend(frameon=False, fontsize=7.8, ncol=2, loc="upper left", bbox_to_anchor=(0, 1.11), handlelength=1)
     style(a2, grid="x")
     fig.subplots_adjust(left=0.06, right=0.99, top=0.83, bottom=0.12, wspace=0.42)
-    fig.savefig(os.path.join(REP, "fig_resident_view.svg"))
+    fig.savefig(os.path.join(REP, "fig_resident_view.svg"), metadata={"Date": None})
     plt.close(fig)
 
 
