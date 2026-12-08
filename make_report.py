@@ -74,6 +74,28 @@ gap = float(P["actual_kWh"]) - float(P["expected_kWh"])
 part_now, part_usual = P[f"{P['main_part']}_kWh"], P[f"{P['main_part']}_usual_kWh"]
 usable = F["days_total"] - F["days_dropped_low_coverage"]
 
+# Second review (results/checks.json, from checks.py)
+C = json.load(open(R("checks.json")))
+B, EV, RV = C["baselines"], C["events"], C["review_points"]
+BNAMES = [("lag7", "Same weekday last week"), ("mean7", "Average of the last 7 days"),
+          ("holt_winters", f"Holt-Winters, weekly season (α {B['holt_winters_params_2009']['alpha']}, γ {B['holt_winters_params_2009']['gamma']}, tuned on 2009)"),
+          ("ridge", "Ridge regression, same inputs"), ("gb_no_time_of_year", "Gradient boosting without time of year")]
+brows = "".join(
+    f"<tr><td>{n}</td><td class=n>{B[k]['MAE_kWh']:.2f}</td><td>{B[k]['gb_minus_this']:+.2f} <span class='ci'>({B[k]['gb_minus_this_ci95'][0]:+.2f} to {B[k]['gb_minus_this_ci95'][1]:+.2f})</span> "
+    f"<span class='tag {'ok' if clear_gain(B[k]['gb_minus_this_ci95']) else 'warn'}'>{'clearly better' if clear_gain(B[k]['gb_minus_this_ci95']) else 'no clear difference'}</span></td></tr>"
+    for k, n in BNAMES) + f"<tr class=hl><td>Gradient boosting (this project)</td><td class=n>{B['gb']['MAE_kWh']:.2f}</td><td>—</td></tr>"
+ev1 = EV["one_day"]
+evrows = "".join(
+    f"<tr><td>{'Laundry room' if part == 'laundry' else 'Kitchen'}</td>" + "".join(
+        f"<td class=n>{ev1[f'{part}_+{x}kWh']['flagged']} / {ev1[f'{part}_+{x}kWh']['right_part_named']}</td>" for x in (3, 6, 10)) + "</tr>"
+    for part in ("laundry", "kitchen"))
+lasting = EV["lasting"]
+last_txt = ", ".join(f"+{x} kWh a day: {lasting[f'water_heater_+{x}kWh_per_day_30_days']['days_8_to_30_flagged_high_pct']:.0f}%" for x in (3, 5, 8))
+n_last = lasting["water_heater_+3kWh_per_day_30_days"]["starts"]
+MC = C["monthly_coverage_vs_chance"]
+clear_low = [MONTH(m) for m, v in MC.items() if v["p_this_low_if_true_90pct"] < 0.05]
+p_txt = ", ".join(f"{MONTH(m)} {MC[m]['p_this_low_if_true_90pct']:.2f}" for m in sorted(MC, key=lambda m: MC[m]["p_this_low_if_true_90pct"])[:4])
+
 html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Household energy forecast</title>
 <style>
 :root {{ --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --axis:#c3c2b7; --surface:#fcfcfb; --plane:#f4f3ef;
@@ -112,7 +134,7 @@ td.bar {{ width: 45%; }} td.bar span {{ display: block; height: 7pt; background:
 </style></head><body>
 
 <h1>Forecasting one household's electricity use, and explaining unusual days to the people who live there</h1>
-<p class="sub">Haseeb Ur Rehman · v2.2, December 2026 · data: UCI dataset 235 (CC BY 4.0) · code: {REPO}</p>
+<p class="sub">Haseeb Ur Rehman · v2.3, December 2026 · data: UCI dataset 235 (CC BY 4.0) · code: {REPO}</p>
 
 <div class="tiles">
  <div class="tile"><span class="k">Typical error</span><b>{gb['MAE_kWh']} kWh</b><span class="d">per day (MAPE {gb['MAPE_pct']}%)</span></div>
@@ -196,8 +218,42 @@ The reverse also happens: the time-of-year features learn past holidays, so when
 <li><b>The test year was looked at more than once.</b> A first version (a larger model with a quantile range) was scored on 2010, and the monthly coverage check was added after seeing its 2010 breakdown.
 The rules used now take only 2009 as input, but a fully clean test would need a year that was never opened, such as a second household.</li>
 <li><b>Untested with people:</b> whether residents understand or act on the message is a design question, not a modelling one.</li>
+<li><b>Calibration model.</b> The range is calibrated on errors of the model fitted to 2006–2008, then applied around the model refitted on 2006–2009, whose errors are a little smaller.</li>
 </ul>
-<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
+<div class="page"></div>
+<h2 style="border-top:0;padding-top:0;margin-top:0">Second review (8 Dec 2026): stronger baselines, simulated events, design choices</h2>
+<p class="ci">These checks were added after the results above and don't change them (<code>checks.py</code>, <code>results/checks.json</code>).</p>
+<p><b>Against stronger baselines the model's edge is small.</b> On the {B['days']} test days where every method has a forecast:</p>
+<table><tr><th>Model</th><th class=n>MAE kWh</th><th>Gradient boosting minus this (95% interval)</th></tr>{brows}</table>
+<p>A classic weekly Holt-Winters forecast is as good as the model within noise. Without its time-of-year inputs the model loses its whole lead,
+and those same inputs cause the moved-holiday false alarm. So the forecast is a reasonable baseline, not a contribution; the contribution is the range and the explanation.</p>
+
+<p><b>Does a flag find a real event?</b> Known extra use was added to normal 2010 days, and the same frozen model and range were run again
+({EV['normal_days_flagged_high_pct']}% of untouched days are flagged high).</p>
+<table><tr><th>One-day event, 40 days each (flagged / right part named)</th><th class=n>+3 kWh</th><th class=n>+6 kWh</th><th class=n>+10 kWh</th></tr>{evrows}</table>
+<ul>
+<li><b>Big one-day events are caught and explained; small ones are not.</b> When a flag fires, the right part is named almost every time.</li>
+<li><b>A lasting change is mostly missed.</b> A water-heater rise held for 30 days ({n_last} start dates) is flagged on days 8–30 at these rates: {last_txt}.
+The forecast is built from recent days, so it absorbs the change within a week. A resident would not be told about a new, lasting waste of energy, which may be the most useful thing to tell them.
+Comparing each part with the same weeks of earlier years would be the fix.</li>
+<li><b>Only February's coverage is clearly too low.</b> The chance of a month this low if the range were truly 90%: {p_txt}. {', '.join(clear_low) or 'No month'} below 0.05; the other shortfalls fit chance.</li>
+<li><b>The choice of a scaled range was close.</b> Resampling the weeks of 2009, the scaled range wins in {RV['range_type_scaled_wins_pct_of_2009_week_resamples']:.0f}% of cases.</li>
+<li><b>Flags depend on the model.</b> The same method around the 7-day average flags {RV['flags_7_day_average']} days instead of {RV['flags_model']}; only {RV['flags_shared']} are shared.</li>
+<li><b>Most flags are low days ({RV['low_flags']} of {RV['flags_model']}),</b> and on {RV['low_flags_with_no_kitchen_use']} of them the kitchen meter shows no use: most likely nobody was home. A message should treat those as "you were away", not as savings.</li>
+<li><b>The share explained can pass 100%</b> ({RV['flags_named_part_change_above_whole_miss']} flags, up to {RV['largest_part_share_of_miss_pct']}%), because each part is compared with its own recent median, not with the forecast. The 30% rule still works as a screen, but the share should not be shown to residents as "% of the difference".</li>
+</ul>
+<table><tr><th>Design choice</th><th>Why</th><th>What the review found</th></tr>
+<tr><td>Daily totals, forecast at midnight</td><td>One message a day is what a resident can act on</td><td>Sound; hourly data would add detail but not change the message</td></tr>
+<tr><td>Gradient boosting on lags and calendar</td><td>Handles non-linear effects with little tuning</td><td>Tied with Holt-Winters; its lead comes from time-of-year inputs</td></tr>
+<tr><td>Time-ordered split, 2009 for choices</td><td>Avoids using the future</td><td>Sound, but the 2010 test year was opened more than once</td></tr>
+<tr><td>Split-conformal range</td><td>Simple, uses only past errors</td><td>Assumes errors stay alike; they don't in winter. A range that adapts online would track coverage better</td></tr>
+<tr><td>Scaled rather than fixed range</td><td>Kept monthly coverage closer to 90% in 2009</td><td>A near coin flip (above)</td></tr>
+<tr><td>Week-block bootstrap</td><td>Neighbouring days are related</td><td>Sound</td></tr>
+<tr><td>Explain by sub-meter vs its 8-week median, 30% rule</td><td>Residents think in rooms and appliances</td><td>Works for big one-day events; blind to lasting change; share can pass 100%</td></tr>
+<tr><td>Messages in kWh</td><td>Exactly what the meter measures</td><td>Residents think in money; a euro figure and a privacy note (minute data reveals daily routines) are missing</td></tr>
+</table>
+
+<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python checks.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
 </body></html>"""
 
 open(OUT + ".html", "w").write(html)

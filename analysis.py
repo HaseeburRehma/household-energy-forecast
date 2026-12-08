@@ -4,7 +4,8 @@ Reads data/household_power_consumption.txt (UCI dataset 235), writes results/*.c
 Every number in the report is read from results/, so the report can be rebuilt from scratch.
 
 Time rule: a forecast for day d is made at midnight, from data up to the end of day d-1.
-Split: fit on Dec 2006 - Dec 2008, choose and calibrate on 2009, refit on Dec 2006 - Dec 2009, test once on 2010.
+Split: fit on Dec 2006 - Dec 2008, choose and calibrate on 2009, refit on Dec 2006 - Dec 2009, score on 2010
+(the 2010 test year was opened more than once during development; see the report's limitations).
 """
 import hashlib
 import json
