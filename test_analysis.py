@@ -50,3 +50,18 @@ def test_block_bootstrap_interval_contains_true_difference():
     b = rng.normal(4, 1, len(idx))
     lo, hi = A.block_bootstrap_diff(a, b, idx, np.random.default_rng(3))
     assert lo < 1.0 < hi and hi - lo < 0.6
+
+
+def test_easter_and_french_public_holidays():
+    import datetime as dt
+    import extension as E
+    for y, d in [(2007, dt.date(2007, 4, 8)), (2008, dt.date(2008, 3, 23)), (2010, dt.date(2010, 4, 4)), (2024, dt.date(2024, 3, 31))]:
+        assert E.easter(y) == d
+    h = E.french_public_holidays(2010)
+    assert len(h) == 11 and dt.date(2010, 5, 13) in h and dt.date(2010, 5, 24) in h  # Ascension, Whit Monday
+
+
+def test_price_follows_the_half_year():
+    import datetime as dt
+    import extension as E
+    assert E.price(dt.date(2010, 6, 30)) == 0.1283 and E.price(dt.date(2010, 7, 1)) == 0.1350

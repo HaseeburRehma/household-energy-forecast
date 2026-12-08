@@ -47,14 +47,21 @@ Forecasts each day's electricity use for one household at midnight, from its own
 - **Flags depend on the model:** the same range around the 7-day average flags 31 days, and only 19 are shared with the model's 44.
 - **Most flags are low days** (26 of 44); on 17 of those the kitchen shows no use, so most likely nobody was home.
 - **The share explained can pass 100%** (5 flags, up to 180%), because each part is compared with its own median, not the forecast. Fine as a screen, not as a number to show residents.
-- **Still missing:** money (messages are in kWh only), a privacy note (minute data reveals daily routines), and a range that adapts online instead of a fixed split-conformal range.
+- **Still missing:** a range that adapts online instead of a fixed split-conformal range. (Money and a privacy note were added in v2.4, below.)
+
+## v2.4 additions (8 Dec 2026): money, public holidays, privacy
+`extension.py` (results in `results/extension.json` and `results/unusual_days_eur.csv`); the results above don't change.
+- **Messages in euros.** Each kWh is priced at Eurostat's average French household price, all taxes included (dataset nrg_pc_204, band 2,500–4,999 kWh a year: €0.1283 in the first half of 2010, €0.1350 in the second). The example day reads: "On Monday 18 October 2010 your home used about €6.10 of electricity, €2.86 more than expected. The biggest single change was the laundry room: about €1.27 more than on a usual Monday." The fixed standing charge is left out.
+- **Unusual days are small money.** The high days together cost €28.68 more than expected, the largest €2.86, out of about €960 of energy on the 291 scored days. A message about one day has to earn attention by being clear, not by the sum.
+- **Public holidays don't help this household's forecast.** French public holidays (fixed by law; the movable ones from Easter) were tried two ways, chosen on 2009 before 2010 was scored. Three holiday features changed nothing at all: with at least 40 days per leaf, the trees never split on a feature that is true on about 11 days a year (MAE 4.12 kWh before and after, the same 44 flags). Treating a holiday as a Sunday, not chosen, was slightly worse (4.20 kWh; −0.02 to +0.19). On the ten 2010 holidays the model was too high on some (New Year's Day, Easter Monday) and too low on others (14 July, 15 August): no single holiday effect to learn. The 25–26 February false alarm stays, since it is not a public holiday. Official school-holiday dates for 2006–2010 aren't in the government's open calendar (it starts in 2017), so they are not used.
+- **Privacy.** Minute-level data shows when people wake, cook, leave and come home, and when the home is empty: this analysis itself found 17 low days with no kitchen use, most likely nobody home. Used for real, the forecast and messages need only daily totals per part of the home. Compute them on the household's device or at the utility, show messages only to the household, keep raw minute data no longer than needed, and ask consent for sub-meter detail. This project uses a public research dataset (UCI, CC BY 4.0) of one anonymous home.
 
 ![Accuracy by month](report/fig_accuracy_by_month.svg)
 ![Resident view](report/fig_resident_view.svg)
 
 ## Limitations
 - **One household.**
-- **No weather or holiday data.** Holidays show up as "low" days. The reverse also happens: the day-of-year features learn past holidays, so when a holiday moves, normal days get flagged "high". Example: 25–26 Feb 2010 were flagged high because 2007 and 2008 had their lowest week around 27–28 Feb; in 2010 the dip came a week later.
+- **No weather data, and public holidays don't help** (v2.4). Holidays can show up as "low" days. The reverse also happens: the day-of-year features learn past holidays, so when a holiday moves, normal days get flagged "high". Example: 25–26 Feb 2010 were flagged high because 2007 and 2008 had their lowest week around 27–28 Feb; in 2010 the dip came a week later.
 - **"Unusual" is statistical, not a fault.**
 - **The explanation shows where the change was, not why.**
 - **The 2010 test year was opened more than once.** A first version was scored on it, and the monthly coverage check was added after seeing that version's 2010 breakdown.
@@ -76,6 +83,8 @@ Forecasts each day's electricity use for one household at midnight, from its own
 
 **v2.3 (8 Dec 2026), second review:** `checks.py` added (stronger baselines, simulated events, monthly coverage against chance, model-dependence of flags); the report gains a page with these results and a table of design choices; the analysis docstring no longer says the test year was used once; the calibration-model mismatch is listed as a limitation.
 
+**v2.4 (8 Dec 2026):** `extension.py` adds messages in euros (Eurostat prices), tests French public holidays as forecast inputs (no gain; reported), and a privacy note; the report gains a section on all three.
+
 **v2.2 (8 Dec 2026), wording and checks after a second review (no result changed):** "scored once" removed (the test year was opened more than once); the explanation claim now says what the 30% rule checks; range shortfalls named for Aug, Oct and Nov too; the error tile labels 17.6% as MAPE; full dataset citation; the PDF carries the AI-help note; the data checksum now stops the run instead of warning; unit tests and fully pinned requirements added.
 
 ## Reproduce
@@ -85,6 +94,7 @@ mkdir -p data && curl -L -o data/household_power.zip "https://archive.ics.uci.ed
 cd data && unzip household_power.zip && cd ..
 .venv/bin/python analysis.py      # ~30 s; writes results/ and the figures, checks the data file's SHA-256
 .venv/bin/python checks.py        # ~15 s; second-review checks: results/checks.json
+.venv/bin/python extension.py     # ~40 s; v2.4: euros, public holidays: results/extension.json
 .venv/bin/python make_report.py   # builds the report (the PDF needs Google Chrome)
 ```
 Tested with Python 3.14.7; `requirements.txt` pins every package. Report numbers are read from `results/`; a few fixed wording choices (such as the 25–26 Feb example) are written in `make_report.py`. `.venv/bin/python -m pytest -q` runs the unit tests. `TEST_SCENARIOS.md` records a fresh-clone run as a new user, and what happens with missing or damaged data.

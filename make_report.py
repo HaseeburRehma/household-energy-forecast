@@ -10,9 +10,9 @@ CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacO
 OUT = os.path.join(HERE, "report", "Household_Energy_Report")
 REPO = "github.com/HaseeburRehma/household-energy-forecast"
 R = lambda f: os.path.join(HERE, "results", f)
-for f in ["facts.json", "checks.json"]:
+for f in ["facts.json", "checks.json", "extension.json"]:
     if not os.path.exists(R(f)):
-        raise SystemExit(f"results/{f} is missing: run analysis.py, then checks.py, first.")
+        raise SystemExit(f"results/{f} is missing: run analysis.py, checks.py and extension.py first.")
 
 F = json.load(open(R("facts.json")))
 M = {r["model"]: r for r in csv.DictReader(open(R("metrics.csv")))}
@@ -76,6 +76,11 @@ day = datetime.date.fromisoformat(P["date"]).strftime("%A %-d %B %Y")
 gap = float(P["actual_kWh"]) - float(P["expected_kWh"])
 part_now, part_usual = P[f"{P['main_part']}_kWh"], P[f"{P['main_part']}_usual_kWh"]
 usable = F["days_total"] - F["days_dropped_low_coverage"]
+
+# v2.4 additions (results/extension.json, from extension.py)
+EX = json.load(open(R("extension.json")))
+HO, MO = EX["holidays"], EX["money"]
+eu = lambda v: f"€{v:,.2f}"
 
 # Second review (results/checks.json, from checks.py)
 C = json.load(open(R("checks.json")))
@@ -253,10 +258,21 @@ Comparing each part with the same weeks of earlier years would be the fix.</li>
 <tr><td>Scaled rather than fixed range</td><td>Kept monthly coverage closer to 90% in 2009</td><td>A near coin flip (above)</td></tr>
 <tr><td>Week-block bootstrap</td><td>Neighbouring days are related</td><td>Sound</td></tr>
 <tr><td>Explain by sub-meter vs its 8-week median, 30% rule</td><td>Residents think in rooms and appliances</td><td>Works for big one-day events; blind to lasting change; share can pass 100%</td></tr>
-<tr><td>Messages in kWh</td><td>Exactly what the meter measures</td><td>Residents think in money; a euro figure and a privacy note (minute data reveals daily routines) are missing</td></tr>
+<tr><td>Messages in kWh</td><td>Exactly what the meter measures</td><td>Residents think in money: euros added in v2.4 (below), with a privacy note</td></tr>
 </table>
 
-<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python checks.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
+<h2>v2.4 additions (8 Dec 2026): money, public holidays, privacy</h2>
+<p class="ci">Added after the results above, which don't change (<code>extension.py</code>, <code>results/extension.json</code>, <code>results/unusual_days_eur.csv</code>).</p>
+<p><b>In euros.</b> Each kWh is priced at Eurostat's average French household price, all taxes included (€{MO['price_eur_per_kWh']['2010-S1']} per kWh in the first half of 2010, €{MO['price_eur_per_kWh']['2010-S2']} in the second).
+The example day becomes: <i>"On Monday 18 October 2010 your home used about {eu(MO['example_actual_eur'])} of electricity, {eu(MO['example_gap_eur'])} more than expected. The biggest single change was the laundry room: about {eu(MO['example_part_change_eur'])} more than on a usual Monday."</i>
+The {MO['unusual_days']} unusual days are small money: the high ones together cost {eu(MO['unusual_high_extra_eur_total'])} more than expected, the largest {eu(MO['largest_extra_day_eur'])}, out of about €{MO['energy_cost_scored_days_2010_eur']:,.0f} of energy on the {MO['scored_days']} scored days. The fixed standing charge is left out. That is a design finding: a message about one unusual day is worth cents to euros, so it has to earn attention by being clear, not by the sum.</p>
+<p><b>Public holidays don't help this household's forecast.</b> French public holidays (fixed by law; the movable ones from Easter) were tried two ways, chosen on 2009 before 2010 was scored.
+Three holiday features changed nothing: with at least 40 days per leaf, the trees never split on a feature that is true on about 11 days a year (MAE {HO['MAE_before_kWh']} → {HO['MAE_with_holidays_kWh']} kWh, the same {HO['flags_with_holidays']} flags).
+Treating a holiday as a Sunday, not chosen, did slightly worse ({HO['not_chosen_MAE_kWh']} kWh; difference {HO['not_chosen_minus_before_ci95'][0]:+.2f} to {HO['not_chosen_minus_before_ci95'][1]:+.2f}).
+On the ten 2010 holidays the model was too high on some (New Year's Day, Easter Monday) and too low on others (14 July, 15 August), so there is no single holiday effect to learn. The 25–26 February false alarm stays: it is not a public holiday. Official school-holiday dates for 2006–2010 could not be found in the government's open calendar (it starts in 2017), so they are not used.</p>
+<p><b>Privacy.</b> Minute-level meter data shows when people wake, cook, leave and come home, and when the home is empty: this very analysis found {RV['low_flags_with_no_kitchen_use']} low days with no kitchen use, most likely nobody home. Used for real, the forecast and the messages need only daily totals per part of the home; those should be computed on the household's own device or by the utility, only the household should see its messages, raw minute data should be kept no longer than needed, and sub-meter detail should need the household's consent. This project uses a public research dataset (UCI, CC BY 4.0) of one anonymous home.</p>
+
+<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python checks.py &amp;&amp; .venv/bin/python extension.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
 </body></html>"""
 
 open(OUT + ".html", "w").write(html)

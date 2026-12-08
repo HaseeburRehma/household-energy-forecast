@@ -1,0 +1,308 @@
+{
+ "note": "v2.4 additions; analysis.py results unchanged",
+ "holidays": {
+  "features": [
+   "holiday",
+   "day_before_holiday",
+   "day_after_holiday"
+  ],
+  "variant_chosen_on_2009": "features",
+  "setup_chosen_on_2009": "shallow",
+  "validation_2009": [
+   {
+    "variant": "features",
+    "setup": "deep",
+    "val_MAE_kWh": 5.005
+   },
+   {
+    "variant": "features",
+    "setup": "shallow",
+    "val_MAE_kWh": 4.548
+   },
+   {
+    "variant": "features",
+    "setup": "shallow_on_change",
+    "val_MAE_kWh": 4.593
+   },
+   {
+    "variant": "as_sunday",
+    "setup": "deep",
+    "val_MAE_kWh": 5.054
+   },
+   {
+    "variant": "as_sunday",
+    "setup": "shallow",
+    "val_MAE_kWh": 4.564
+   },
+   {
+    "variant": "as_sunday",
+    "setup": "shallow_on_change",
+    "val_MAE_kWh": 4.592
+   }
+  ],
+  "public_holidays_in_scored_days": [
+   "2010-01-01",
+   "2010-04-05",
+   "2010-05-01",
+   "2010-05-08",
+   "2010-05-13",
+   "2010-05-24",
+   "2010-07-14",
+   "2010-08-15",
+   "2010-11-01",
+   "2010-11-11"
+  ],
+  "MAE_before_kWh": 4.12,
+  "MAE_with_holidays_kWh": 4.12,
+  "MAE_difference_ci95": [
+   -0.0,
+   0.0
+  ],
+  "with_holidays_minus_7day_ci95": [
+   -0.66,
+   0.17
+  ],
+  "not_chosen_variant": "as_sunday",
+  "not_chosen_MAE_kWh": 4.2,
+  "not_chosen_minus_before_ci95": [
+   -0.02,
+   0.19
+  ],
+  "days_near_a_holiday": 29,
+  "MAE_near_holidays_before_kWh": 4.57,
+  "MAE_near_holidays_with_kWh": 4.57,
+  "near_holiday_days": [
+   {
+    "date": "2010-01-01",
+    "kind": "holiday",
+    "actual_kWh": 20.4,
+    "before_kWh": 31.5,
+    "with_holidays_kWh": 31.5
+   },
+   {
+    "date": "2010-01-02",
+    "kind": "day_after_holiday",
+    "actual_kWh": 21.8,
+    "before_kWh": 34.4,
+    "with_holidays_kWh": 34.4
+   },
+   {
+    "date": "2010-04-04",
+    "kind": "day_before_holiday",
+    "actual_kWh": 28.2,
+    "before_kWh": 34.7,
+    "with_holidays_kWh": 34.7
+   },
+   {
+    "date": "2010-04-05",
+    "kind": "holiday",
+    "actual_kWh": 18.6,
+    "before_kWh": 25.0,
+    "with_holidays_kWh": 25.0
+   },
+   {
+    "date": "2010-04-06",
+    "kind": "day_after_holiday",
+    "actual_kWh": 30.4,
+    "before_kWh": 25.9,
+    "with_holidays_kWh": 25.9
+   },
+   {
+    "date": "2010-04-30",
+    "kind": "day_before_holiday",
+    "actual_kWh": 18.6,
+    "before_kWh": 21.6,
+    "with_holidays_kWh": 21.6
+   },
+   {
+    "date": "2010-05-01",
+    "kind": "holiday",
+    "actual_kWh": 22.0,
+    "before_kWh": 25.7,
+    "with_holidays_kWh": 25.7
+   },
+   {
+    "date": "2010-05-02",
+    "kind": "day_after_holiday",
+    "actual_kWh": 36.5,
+    "before_kWh": 24.2,
+    "with_holidays_kWh": 24.2
+   },
+   {
+    "date": "2010-05-07",
+    "kind": "day_before_holiday",
+    "actual_kWh": 27.4,
+    "before_kWh": 23.0,
+    "with_holidays_kWh": 23.0
+   },
+   {
+    "date": "2010-05-08",
+    "kind": "holiday",
+    "actual_kWh": 25.6,
+    "before_kWh": 26.0,
+    "with_holidays_kWh": 26.0
+   },
+   {
+    "date": "2010-05-09",
+    "kind": "day_after_holiday",
+    "actual_kWh": 26.1,
+    "before_kWh": 28.1,
+    "with_holidays_kWh": 28.1
+   },
+   {
+    "date": "2010-05-12",
+    "kind": "day_before_holiday",
+    "actual_kWh": 33.9,
+    "before_kWh": 26.0,
+    "with_holidays_kWh": 26.1
+   },
+   {
+    "date": "2010-05-13",
+    "kind": "holiday",
+    "actual_kWh": 25.9,
+    "before_kWh": 22.4,
+    "with_holidays_kWh": 22.4
+   },
+   {
+    "date": "2010-05-14",
+    "kind": "day_after_holiday",
+    "actual_kWh": 28.7,
+    "before_kWh": 24.1,
+    "with_holidays_kWh": 24.1
+   },
+   {
+    "date": "2010-05-23",
+    "kind": "day_before_holiday",
+    "actual_kWh": 24.8,
+    "before_kWh": 25.2,
+    "with_holidays_kWh": 25.2
+   },
+   {
+    "date": "2010-05-24",
+    "kind": "holiday",
+    "actual_kWh": 22.4,
+    "before_kWh": 21.8,
+    "with_holidays_kWh": 21.8
+   },
+   {
+    "date": "2010-05-25",
+    "kind": "day_after_holiday",
+    "actual_kWh": 20.0,
+    "before_kWh": 24.5,
+    "with_holidays_kWh": 24.5
+   },
+   {
+    "date": "2010-07-13",
+    "kind": "day_before_holiday",
+    "actual_kWh": 23.0,
+    "before_kWh": 18.4,
+    "with_holidays_kWh": 18.4
+   },
+   {
+    "date": "2010-07-14",
+    "kind": "holiday",
+    "actual_kWh": 23.5,
+    "before_kWh": 19.8,
+    "with_holidays_kWh": 19.8
+   },
+   {
+    "date": "2010-07-15",
+    "kind": "day_after_holiday",
+    "actual_kWh": 27.2,
+    "before_kWh": 18.8,
+    "with_holidays_kWh": 18.8
+   },
+   {
+    "date": "2010-08-14",
+    "kind": "day_before_holiday",
+    "actual_kWh": 9.2,
+    "before_kWh": 10.7,
+    "with_holidays_kWh": 10.7
+   },
+   {
+    "date": "2010-08-15",
+    "kind": "holiday",
+    "actual_kWh": 17.6,
+    "before_kWh": 10.6,
+    "with_holidays_kWh": 10.6
+   },
+   {
+    "date": "2010-08-16",
+    "kind": "day_after_holiday",
+    "actual_kWh": 18.8,
+    "before_kWh": 16.0,
+    "with_holidays_kWh": 16.0
+   },
+   {
+    "date": "2010-10-31",
+    "kind": "day_before_holiday",
+    "actual_kWh": 24.6,
+    "before_kWh": 25.3,
+    "with_holidays_kWh": 25.3
+   },
+   {
+    "date": "2010-11-01",
+    "kind": "holiday",
+    "actual_kWh": 23.0,
+    "before_kWh": 25.7,
+    "with_holidays_kWh": 25.7
+   },
+   {
+    "date": "2010-11-02",
+    "kind": "day_after_holiday",
+    "actual_kWh": 19.8,
+    "before_kWh": 28.4,
+    "with_holidays_kWh": 28.4
+   },
+   {
+    "date": "2010-11-10",
+    "kind": "day_before_holiday",
+    "actual_kWh": 32.4,
+    "before_kWh": 31.0,
+    "with_holidays_kWh": 31.0
+   },
+   {
+    "date": "2010-11-11",
+    "kind": "holiday",
+    "actual_kWh": 29.6,
+    "before_kWh": 27.7,
+    "with_holidays_kWh": 27.7
+   },
+   {
+    "date": "2010-11-12",
+    "kind": "day_after_holiday",
+    "actual_kWh": 30.6,
+    "before_kWh": 31.4,
+    "with_holidays_kWh": 31.4
+   }
+  ],
+  "flags_before": 44,
+  "flags_with_holidays": 44,
+  "flags_dropped": [],
+  "flags_added": [],
+  "feb_25_26_2010_still_flagged": [
+   true,
+   true
+  ],
+  "school_holidays": "not used: no official 2006-2010 calendar found in data.education.gouv.fr (starts 2017)"
+ },
+ "money": {
+  "price_eur_per_kWh": {
+   "2010-S1": 0.1283,
+   "2010-S2": 0.135
+  },
+  "source": "Eurostat nrg_pc_204, France, consumption band DC (2,500-4,999 kWh/year), all taxes and levies included; dataset updated 2026-10-19, read 2026-12-08",
+  "example_date": "2010-10-18",
+  "example_actual_eur": 6.1,
+  "example_expected_eur": 3.24,
+  "example_gap_eur": 2.86,
+  "example_part": "laundry",
+  "example_part_change_eur": 1.27,
+  "unusual_days": 44,
+  "unusual_high_extra_eur_total": 28.68,
+  "largest_extra_day_eur": 2.86,
+  "energy_cost_scored_days_2010_eur": 960.0,
+  "scored_days": 291,
+  "left_out": "fixed standing charge (abonnement), which does not depend on use"
+ }
+}
