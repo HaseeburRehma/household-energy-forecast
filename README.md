@@ -87,7 +87,7 @@ cd data && unzip household_power.zip && cd ..
 .venv/bin/python checks.py        # ~15 s; second-review checks: results/checks.json
 .venv/bin/python make_report.py   # builds the report (the PDF needs Google Chrome)
 ```
-Tested with Python 3.14.7; `requirements.txt` pins every package. Report numbers are read from `results/`; a few fixed wording choices (such as the 25–26 Feb example) are written in `make_report.py`. `.venv/bin/python -m pytest -q` runs the unit tests.
+Tested with Python 3.14.7; `requirements.txt` pins every package. Report numbers are read from `results/`; a few fixed wording choices (such as the 25–26 Feb example) are written in `make_report.py`. `.venv/bin/python -m pytest -q` runs the unit tests. `TEST_SCENARIOS.md` records a fresh-clone run as a new user, and what happens with missing or damaged data.
 
 ## Authorship
 By Haseeb Ur Rehman. The code was written with the help of an AI coding assistant.

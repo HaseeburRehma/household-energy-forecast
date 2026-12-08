@@ -10,6 +10,9 @@ CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacO
 OUT = os.path.join(HERE, "report", "Household_Energy_Report")
 REPO = "github.com/HaseeburRehma/household-energy-forecast"
 R = lambda f: os.path.join(HERE, "results", f)
+for f in ["facts.json", "checks.json"]:
+    if not os.path.exists(R(f)):
+        raise SystemExit(f"results/{f} is missing: run analysis.py, then checks.py, first.")
 
 F = json.load(open(R("facts.json")))
 M = {r["model"]: r for r in csv.DictReader(open(R("metrics.csv")))}

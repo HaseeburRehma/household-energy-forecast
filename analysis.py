@@ -46,6 +46,8 @@ plt.rcParams.update({"font.family": ["Helvetica Neue", "Arial", "DejaVu Sans"], 
 
 # ---------- 1. minutes -> days ----------
 def load_daily():
+    if not os.path.exists(RAW):
+        raise SystemExit(f"{RAW} not found. Download and unzip the UCI file first (README, Reproduce).")
     h = hashlib.sha256(open(RAW, "rb").read()).hexdigest()
     if h != RAW_SHA256:
         raise SystemExit(f"data file checksum {h} differs from the one this analysis was run on")

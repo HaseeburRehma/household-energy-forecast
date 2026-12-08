@@ -49,6 +49,8 @@ def one_hot(X):
 
 
 def main():
+    if not os.path.exists(os.path.join(A.RES, "validation_2009.csv")):
+        raise SystemExit("results/ is missing: run analysis.py first.")
     out = {"note": "added after review; analysis.py results unchanged"}
     daily, _ = A.load_daily()
     X, y = A.features(daily)
