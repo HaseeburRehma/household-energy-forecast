@@ -7,11 +7,11 @@ Forecasts each day's electricity use for one household at midnight, from its own
 ![Forecast against actual daily use, 2010](report/fig_forecast_2010.svg)
 
 ## Data
-[UCI dataset 235, *Individual household electric power consumption*](https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption). One house in Sceaux, near Paris, read once a minute from Dec 2006 to Nov 2010: 2,075,259 minutes, 25,979 missing. Three sub-meters cover the kitchen, the laundry room, and the water heater with air conditioner. CC BY 4.0. The data isn't included in this repo; download instructions are below.
+[UCI dataset 235, *Individual household electric power consumption*](https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption). One house in Sceaux, near Paris, read once a minute from Dec 2006 to Nov 2010: 2,075,259 minutes, 25,979 missing. Three sub-meters cover the kitchen, the laundry room, and the water heater with air conditioner. CC BY 4.0. Cite: Hébrail, G. & Bérard, A. (2006), *Individual Household Electric Power Consumption*, UCI Machine Learning Repository, doi:10.24432/C58K54. The data isn't included in this repo; download instructions are below.
 
 ## Method
 - **Daily totals.** Minutes are summed to daily kWh. Days with under 90% of their minutes are dropped (22 of 1,440). The 60 kept days that miss a few minutes are scaled up at that day's own rate, by at most 9.9%.
-- **Time order.** Fit on Dec 2006 – Dec 2008. 2009 is used to choose the model setup and the type of range, and to calibrate the range. The model is then refit on 2006–2009 and scored once on Jan – Nov 2010.
+- **Time order.** Fit on Dec 2006 – Dec 2008. 2009 is used to choose the model setup and the type of range, and to calibrate the range. The model is then refit on 2006–2009 and scored on Jan – Nov 2010 (see the limitation on reuse of the test year).
 - **Features.** Everything is known at midnight: the previous two days' use, the same weekday 1 and 2 weeks earlier, 7- and 28-day averages, yesterday's water-heater use, weekday and time of year.
 - **Expected range.** Split-conformal: the forecast −29.6% to +37.1%, taken from the 2009 errors.
 - **Explanations.** A flagged day names a part of the home only if that part's change covers at least 30% of the forecast miss. Otherwise it says "no single part stands out".
@@ -25,8 +25,8 @@ Forecasts each day's electricity use for one household at midnight, from its own
 | **Gradient boosting** | **4.12** | **17.6%** | — |
 
 - **The model is not clearly better than a plain 7-day average.** It only clearly beats "same weekday last week".
-- **The 90% range held on 86% of 2010 days, below its target.** In February it held on only 71%. A fixed-width range held 90% overall, but swung from 71% to 100% by month. Neither range copes with winter.
-- **44 days were flagged** (18 high, 26 low). For 36 of them one part of the home clearly stands out. Example: on Monday 18 Oct 2010 the house used 45 kWh against a forecast of 24. The laundry room used 10.2 kWh, against 0.8 on a usual Monday.
+- **The 90% range held on 86% of 2010 days, below its target.** In February it held on only 71%. A fixed-width range held 90% overall, but swung from 71% to 100% by month. The chosen (scaled) range also fell short in August (80%), October (81%) and November (84%), so the shortfall is not only a winter problem.
+- **44 days were flagged** (18 high, 26 low). For 36 of them the biggest single part's change covers at least 30% of the miss, so that part is named. On 19 of those 36, a second part also passes 30%, so the named part is the biggest change, not always the only one. Example: on Monday 18 Oct 2010 the house used 45 kWh against a forecast of 24. The laundry room used 10.2 kWh, against 0.8 on a usual Monday.
 
 ![Accuracy by month](report/fig_accuracy_by_month.svg)
 ![Resident view](report/fig_resident_view.svg)
@@ -53,6 +53,8 @@ Forecasts each day's electricity use for one household at midnight, from its own
 
 **v2.1 (5 Dec 2026):** the report now also names the moved-holiday false alarm (25–26 Feb 2010) under Limitations; typo fixed.
 
+**v2.2 (8 Dec 2026), wording and checks after a second review (no result changed):** "scored once" removed (the test year was opened more than once); the explanation claim now says what the 30% rule checks; range shortfalls named for Aug, Oct and Nov too; the error tile labels 17.6% as MAPE; full dataset citation; the PDF carries the AI-help note; the data checksum now stops the run instead of warning; unit tests and fully pinned requirements added.
+
 ## Reproduce
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -61,7 +63,7 @@ cd data && unzip household_power.zip && cd ..
 .venv/bin/python analysis.py      # ~30 s; writes results/ and the figures, checks the data file's SHA-256
 .venv/bin/python make_report.py   # builds the report (the PDF needs Google Chrome)
 ```
-Every number in the report is read from `results/`.
+Tested with Python 3.14.7; `requirements.txt` pins every package. Report numbers are read from `results/`; a few fixed wording choices (such as the 25–26 Feb example) are written in `make_report.py`. `.venv/bin/python -m pytest -q` runs the unit tests.
 
 ## Authorship
 By Haseeb Ur Rehman. The code was written with the help of an AI coding assistant.

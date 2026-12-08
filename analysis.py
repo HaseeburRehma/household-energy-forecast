@@ -47,7 +47,7 @@ plt.rcParams.update({"font.family": ["Helvetica Neue", "Arial", "DejaVu Sans"], 
 def load_daily():
     h = hashlib.sha256(open(RAW, "rb").read()).hexdigest()
     if h != RAW_SHA256:
-        print(f"WARNING: data file checksum {h} differs from the one this analysis was run on")
+        raise SystemExit(f"data file checksum {h} differs from the one this analysis was run on")
     df = pd.read_csv(RAW, sep=";", na_values="?", low_memory=False)
     ts = pd.to_datetime(df["Date"] + " " + df["Time"], format="%d/%m/%Y %H:%M:%S")
     assert ts.is_monotonic_increasing and not ts.duplicated().any()

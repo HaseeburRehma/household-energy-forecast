@@ -36,11 +36,11 @@ td.bar { width: 45%; } td.bar span { display: block; height: 7pt; background: va
 </style></head><body>
 
 <h1>Forecasting one household's electricity use, and explaining unusual days to the people who live there</h1>
-<p class="sub">Haseeb Ur Rehman · December 2026 · data: UCI dataset 235 (CC BY 4.0) · code: github.com/HaseeburRehma/household-energy-forecast</p>
+<p class="sub">Haseeb Ur Rehman · v2.2, December 2026 · data: UCI dataset 235 (CC BY 4.0) · code: github.com/HaseeburRehma/household-energy-forecast</p>
 
 <div class="tiles">
- <div class="tile"><span class="k">Typical error</span><b>4.12 kWh</b><span class="d">per day, on days averaging 26.4 kWh (17.6%)</span></div>
- <div class="tile"><span class="k">vs same weekday last week</span><b>1.8 kWh better</b><span class="d">95% interval 0.9 to 2.7: a real gain</span></div>
+ <div class="tile"><span class="k">Typical error</span><b>4.12 kWh</b><span class="d">per day (MAPE 17.6%)</span></div>
+ <div class="tile"><span class="k">vs same weekday last week</span><b>1.8 kWh better</b><span class="d">95% interval 0.95 to 2.66: a real gain</span></div>
  <div class="tile"><span class="k">vs 7-day average</span><b>0.25 kWh better</b><span class="d">95% interval -0.17 to +0.66: within noise</span></div>
  <div class="tile"><span class="k">90% expected range</span><b>held 86%</b><span class="d">of test days; only 71% in Feb</span></div>
 </div>
@@ -69,7 +69,7 @@ Over the training years the house used 26.4 kWh a day: 34.0% water heater and ai
 
 <h2>Method</h2>
 <ul>
-<li><b>Time order is never broken.</b> Fit on Dec 2006 – Dec 2008; use 2009 to choose the model setup and calibrate the range; refit on Dec 2006 – Dec 2009; score once on Jan – Nov 2010.</li>
+<li><b>Time order is never broken.</b> Fit on Dec 2006 – Dec 2008; use 2009 to choose the model setup and calibrate the range; refit on Dec 2006 – Dec 2009; score on Jan – Nov 2010 (but see the limitation on reuse of the test year).</li>
 <li><b>Features, all known at midnight:</b> use on the previous two days, the same weekday 1 and 2 weeks earlier, 7- and 28-day averages, yesterday's water-heater use, weekday, time of year.</li>
 <li><b>Model:</b> scikit-learn gradient boosting (the "shallow" setup won on 2009), against two baselines anyone could use: "same weekday last week" and "average of the last 7 days".</li>
 <li><b>Expected range (split-conformal):</b> the forecast -29.6% to +37.1%, from the 5th and 95th percentiles of the 2009 errors. A range scaled to the forecast was chosen over a fixed-width one because it kept monthly coverage closer to 90% in 2009.</li>
@@ -88,7 +88,7 @@ Over the training years the house used 26.4 kWh a day: 34.0% water heater and ai
 <li>It does best in Jan, Mar, May, Jun, Jul, Aug, Oct, and is worse than the 7-day average in Feb, Apr, Sep, Nov.</li>
 <li><b>The range is not as reliable as its label.</b> It held on 86% of 2010 days, not 90%, and on only 71% in Feb.
 The fixed-width alternative held 90% overall but swung from 71% to 100% by month.
-Neither copes with winter, when use is highest and most variable. So 44 flags (18 high, 26 low) is more than the ~31 a true 90% range would give.</li>
+Both fall short in winter, when use is highest and most variable, and the chosen range also in August, October and November. So 44 flags (18 high, 26 low) is more than the ~31 a true 90% range would give.</li>
 </ul>
 
 <div class="page"></div>
@@ -105,7 +105,7 @@ For 8 of the 44 flagged days no single part stands out, and the message should s
 <div class="two"><div><h2>What the forecast relies on</h2>
 <p class="ci">How much the 2010 error grows when one input is shuffled (kWh per day)</p>
 <table><tr><td>Time of year</td><td class=bar><span style='width:100%'></span></td><td class=n>1.36</td></tr><tr><td>Yesterday's use</td><td class=bar><span style='width:72%'></span></td><td class=n>0.98</td></tr><tr><td>Average of the last 7 days</td><td class=bar><span style='width:46%'></span></td><td class=n>0.62</td></tr><tr><td>Day of the week</td><td class=bar><span style='width:31%'></span></td><td class=n>0.42</td></tr><tr><td>Average of the last 28 days</td><td class=bar><span style='width:9%'></span></td><td class=n>0.12</td></tr><tr><td>Use two days ago</td><td class=bar><span style='width:4%'></span></td><td class=n>0.06</td></tr></table></div>
-<div><h2>Audit notes (Nov 2026)</h2>
+<div><h2>Audit notes (Nov–Dec 2026)</h2>
 <p class="ci">Fixed in this version: partly recorded days no longer understated; forecasts described as made at midnight (they use the full previous day);
 a part is named only when it really explains the miss; model gains reported with intervals; range coverage reported by month, not just overall.</p></div>
 </div>
@@ -121,5 +121,5 @@ The reverse also happens: the time-of-year features learn past holidays, so when
 The rules used now take only 2009 as input, but a fully clean test would need a year that was never opened, such as a second household.</li>
 <li><b>Untested with people:</b> whether residents understand or act on the message is a design question, not a modelling one.</li>
 </ul>
-<p class="ci">Reproduce: <code>python analysis.py &amp;&amp; python make_report.py</code>. The data file is checked against its SHA-256; every number here is read from <code>results/</code>.</p>
+<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
 </body></html>

@@ -6,9 +6,9 @@ import os
 import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 OUT = os.path.join(HERE, "report", "Household_Energy_Report")
-REPO = "github.com/HaseeburRehma/household-energy-forecast"  # set once the repo is public
+REPO = "github.com/HaseeburRehma/household-energy-forecast"
 R = lambda f: os.path.join(HERE, "results", f)
 
 F = json.load(open(R("facts.json")))
@@ -112,11 +112,11 @@ td.bar {{ width: 45%; }} td.bar span {{ display: block; height: 7pt; background:
 </style></head><body>
 
 <h1>Forecasting one household's electricity use, and explaining unusual days to the people who live there</h1>
-<p class="sub">Haseeb Ur Rehman · {datetime.date.today():%B %Y} · data: UCI dataset 235 (CC BY 4.0) · code: {REPO}</p>
+<p class="sub">Haseeb Ur Rehman · v2.2, December 2026 · data: UCI dataset 235 (CC BY 4.0) · code: {REPO}</p>
 
 <div class="tiles">
- <div class="tile"><span class="k">Typical error</span><b>{gb['MAE_kWh']} kWh</b><span class="d">per day, on days averaging {F['mean_daily_kWh_train']} kWh ({gb['MAPE_pct']}%)</span></div>
- <div class="tile"><span class="k">vs same weekday last week</span><b>{-F['gb_minus_last_week']:.1f} kWh better</b><span class="d">95% interval {-lw_ci[1]:.1f} to {-lw_ci[0]:.1f}: a real gain</span></div>
+ <div class="tile"><span class="k">Typical error</span><b>{gb['MAE_kWh']} kWh</b><span class="d">per day (MAPE {gb['MAPE_pct']}%)</span></div>
+ <div class="tile"><span class="k">vs same weekday last week</span><b>{-F['gb_minus_last_week']:.1f} kWh better</b><span class="d">95% interval {-lw_ci[1]:.2f} to {-lw_ci[0]:.2f}: a real gain</span></div>
  <div class="tile"><span class="k">vs 7-day average</span><b>{-F['gb_minus_7day']:.2f} kWh better</b><span class="d">95% interval {-a7_ci[1]:+.2f} to {-a7_ci[0]:+.2f}: {'a real gain' if clear_gain(a7_ci) else 'within noise'}</span></div>
  <div class="tile"><span class="k">{int(round(0.9*100))}% expected range</span><b>held {F['coverage_pct']:.0f}%</b><span class="d">of test days; only {cov_k[worst_m]:.0f}% in {MONTH(worst_m)}</span></div>
 </div>
@@ -145,7 +145,7 @@ Over the training years the house used {F['mean_daily_kWh_train']} kWh a day: {s
 
 <h2>Method</h2>
 <ul>
-<li><b>Time order is never broken.</b> Fit on Dec 2006 – Dec 2008; use 2009 to choose the model setup and calibrate the range; refit on Dec 2006 – Dec 2009; score once on Jan – Nov 2010.</li>
+<li><b>Time order is never broken.</b> Fit on Dec 2006 – Dec 2008; use 2009 to choose the model setup and calibrate the range; refit on Dec 2006 – Dec 2009; score on Jan – Nov 2010 (but see the limitation on reuse of the test year).</li>
 <li><b>Features, all known at midnight:</b> use on the previous two days, the same weekday 1 and 2 weeks earlier, 7- and 28-day averages, yesterday's water-heater use, weekday, time of year.</li>
 <li><b>Model:</b> scikit-learn gradient boosting (the "{F['chosen_setup']}" setup won on 2009), against two baselines anyone could use: "same weekday last week" and "average of the last 7 days".</li>
 <li><b>Expected range (split-conformal):</b> the forecast {f"{F['range_scaled_pct'][0]:+.1f}% to {F['range_scaled_pct'][1]:+.1f}%" if kind == 'scaled' else f"{F['range_fixed_kWh'][0]:+.1f} to {F['range_fixed_kWh'][1]:+.1f} kWh"}, from the 5th and 95th percentiles of the 2009 errors. A range scaled to the forecast was chosen over a fixed-width one because it kept monthly coverage closer to 90% in 2009.</li>
@@ -164,7 +164,7 @@ Over the training years the house used {F['mean_daily_kWh_train']} kWh a day: {s
 <li>It does best in {', '.join(wins) if wins else 'no month'}, and is worse than the 7-day average in {', '.join(loses) if loses else 'no month'}.</li>
 <li><b>The range is not as reliable as its label.</b> It held on {F['coverage_pct']:.0f}% of 2010 days, not 90%, and on only {cov_k[worst_m]:.0f}% in {MONTH(worst_m)}.
 The fixed-width alternative held {COV[other_kind]['overall_pct']:.0f}% overall but swung from {min(COV[other_kind]['by_month_pct'].values()):.0f}% to {max(COV[other_kind]['by_month_pct'].values()):.0f}% by month.
-Neither copes with winter, when use is highest and most variable. So {F['flag_high'] + F['flag_low']} flags ({F['flag_high']} high, {F['flag_low']} low) is more than the ~{round(F['test_days'] * 0.1)} a true 90% range would give.</li>
+Both fall short in winter, when use is highest and most variable, and the chosen range also in August, October and November. So {F['flag_high'] + F['flag_low']} flags ({F['flag_high']} high, {F['flag_low']} low) is more than the ~{round(F['test_days'] * 0.1)} a true 90% range would give.</li>
 </ul>
 
 <div class="page"></div>
@@ -181,7 +181,7 @@ For {F['flags_explained'] - F['flags_with_clear_part']} of the {F['flags_explain
 <div class="two"><div><h2>What the forecast relies on</h2>
 <p class="ci">How much the 2010 error grows when one input is shuffled (kWh per day)</p>
 <table>{imp}</table></div>
-<div><h2>Audit notes (Nov 2026)</h2>
+<div><h2>Audit notes (Nov–Dec 2026)</h2>
 <p class="ci">Fixed in this version: partly recorded days no longer understated; forecasts described as made at midnight (they use the full previous day);
 a part is named only when it really explains the miss; model gains reported with intervals; range coverage reported by month, not just overall.</p></div>
 </div>
@@ -197,7 +197,7 @@ The reverse also happens: the time-of-year features learn past holidays, so when
 The rules used now take only 2009 as input, but a fully clean test would need a year that was never opened, such as a second household.</li>
 <li><b>Untested with people:</b> whether residents understand or act on the message is a design question, not a modelling one.</li>
 </ul>
-<p class="ci">Reproduce: <code>python analysis.py &amp;&amp; python make_report.py</code>. The data file is checked against its SHA-256; every number here is read from <code>results/</code>.</p>
+<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
 </body></html>"""
 
 open(OUT + ".html", "w").write(html)
