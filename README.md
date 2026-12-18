@@ -2,7 +2,7 @@
 
 Forecasts each day's electricity use for one household at midnight, from its own meter history. It flags days outside an expected range and says in plain words which part of the home changed. It also measures how far that forecast and range can be trusted.
 
-**Report:** [`report/Household_Energy_Report.pdf`](report/Household_Energy_Report.pdf) (7 pages, including a second-review page and the v2.5 models)
+**Report:** [`report/Household_Energy_Report.pdf`](report/Household_Energy_Report.pdf) (8 pages, including a second-review page, the v2.5 models and the v2.6 check of the messages on other homes)
 
 ![Forecast against actual daily use, 2010](report/fig_forecast_2010.svg)
 
@@ -91,8 +91,45 @@ Forecasts each day's electricity use for one household at midnight, from its own
 ![Accuracy by month](report/fig_accuracy_by_month.svg)
 ![Resident view](report/fig_resident_view.svg)
 
+## v2.6 (19 Dec 2026): the messages checked on other homes
+`message_check.py` (about 40 s; results in `results/message_check.json` and `results/message_check_days.csv`); the results above don't change. Everything above is one French house with three sub-meters. This check runs the same forecast setup, the same range type and the same naming rule on [REFIT](https://doi.org/10.1038/sdata.2016.122), a public dataset of UK homes that have a whole-home meter and nine appliance plugs each. Nothing was tuned on REFIT. Each day is forecast from earlier days only (first forecast after 168 days, refit every 28 days), and its range comes from the forecast's own misses on at least 84 earlier days.
+
+**Homes used.** Six REFIT homes are on Zenodo (houses 1, 2, 3, 4, 5 and 11). Houses 3 and 11 have solar panels that the whole-home meter counted as use (dataset paper, known issues), so the numbers below are from houses 1, 2, 4 and 5: 1,358 days with a range and 125 messages. Houses 3 and 11 are in the results file, marked.
+
+| For each message, by the home's own meters | Result | 95% interval |
+|---|---|---|
+| How often a home gets a message | 2.8 per 30 days (1.6 to 3.9 by home) | — |
+| No single part can be named | 13 of 125 (10%) | 5 to 16% |
+| The named part is "everything else" | 87 of 112 (78%) | 68 to 86% |
+| The named part really changed: beyond every one of its last 8 same weekdays | 87 of 112 (78%) | 70 to 86% |
+| The named part moved by more than the whole surprise | 22 of 112 (20%) | 12 to 29% |
+| The day was inside what the home did on its last 8 same weekdays | 33 of 125 (26%) | 19 to 35% |
+| A "high" day at or below the usual weekday, or a "low" day at or above it | 2 of 125 (2%) | 0 to 4% |
+| The message rests on a reading that cannot be right | 7 of 125 (6%) | 2 to 11% |
+| **The message names an appliance that stood out, on a possible reading** | **13 of 125 (10%)** | 5 to 17% |
+
+Intervals resample whole weeks within these four homes.
+
+- **About one message in ten gives a family a cause it can check.** Of 125 messages, 87 name "everything else", 13 name nothing, and 25 name an appliance. Of those 25, six were ordinary for that appliance on that weekday and six more rest on a reading that cannot be right. That leaves 13.
+- **The plugs see too little of the home.** The nine plugs carry 32 to 48% of each home's electricity. Lighting, cooking, showers and everything without a plug sit in "everything else". In the French house the three sub-meters carried 48%, and "everything else" was named on 8 of 36 days. The naming rule is only as good as the metering under it.
+- **Low days are almost never explained.** 43 of the 44 low-day messages that name a part say "everything else". An appliance that was simply not used rarely moves enough to be named.
+- **One message in four flags a day the home has had before.** 33 of 125 days were inside the last 8 same weekdays. The stronger false alarm I had found by hand in the French house, a "high" day that was not above the usual weekday, is rare here: 2 of 125. The message compares with the forecast but shows the usual weekday; it should say which one it means.
+- **A frozen plug writes a confident, wrong message.** On 31 Aug 2014 the tumble-dryer plug in house 5 stayed at exactly 1,987 W for 24 hours: 47.7 kWh on a day the whole home used 33.6. The message would have named the tumble dryer. Seven messages rest on such readings: the plugs together read more than the whole home, or the named plug sat at one unchanged value of 1 kW or more for 3 hours. This is the frozen-reading fault studied in [meter-data-quality](https://github.com/HaseeburRehma/meter-data-quality), and the reason the reading has to be checked before the message is written.
+- **The forecast result repeats.** In none of the four homes is gradient boosting clearly better than the 7-day average. Its MAE minus the 7-day average's, by home: −0.50 to +0.22, −0.68 to +0.08, 0.00 to +0.24 and −1.11 to +0.06 kWh. The range covered 87 to 95% of days by home, against a target of 90%.
+
+**Limits of this check.**
+- Four homes in one English town, 2013 to 2015. The numbers describe these homes, and the intervals say nothing about other homes.
+- Plug labels are from the start of the study; the dataset's readme warns that occupants may have moved plugs. In house 5 a dehumidifier joined the tumble dryer's plug on 21 Nov 2014.
+- "Really changed" is my own definition. The frozen-plug rule (1 kW, 3 hours) was written after I had seen the frozen days. It is cautious: some of the remaining tumble-dryer days of 10 to 17 kWh also look too high.
+- The French model's water-heater input has no counterpart in REFIT and was left out. Days with under 90% of their time recorded are dropped, as in `analysis.py`.
+- This counts what a message claims against the meters. It does not show whether a person understands the message.
+
+**Next (not done):** rewrite the messages on these findings and run the check again: say "no single appliance stands out" instead of naming "everything else", say which baseline a "high" day is compared with, and check the plug reading before naming the plug.
+
+**Data.** Murray, D., Stankovic, L. & Stankovic, V. (2017), *An electrical load measurements dataset of United Kingdom households from a two-year longitudinal study*, Scientific Data 4, 160122. Files from [Zenodo record 5063428](https://doi.org/10.5281/zenodo.5063428), CC BY 4.0. `results/refit_daily.csv` is derived from them (kWh per day, home and plug) and is shared under the same licence.
+
 ## Limitations
-- **One household.**
+- **One household.** v2.6 checks the messages on four more homes; the forecast study itself is still one house.
 - **No weather data, and public holidays don't help** (v2.4). Holidays can show up as "low" days. The reverse also happens: the day-of-year features learn past holidays, so when a holiday moves, normal days get flagged "high". Example: 25–26 Feb 2010 were flagged high because 2007 and 2008 had their lowest week around 27–28 Feb; in 2010 the dip came a week later.
 - **"Unusual" is statistical, not a fault.**
 - **The explanation shows where the change was, not why.**
@@ -119,6 +156,8 @@ Forecasts each day's electricity use for one household at midnight, from its own
 
 **v2.5 (18 Dec 2026):** `more_models.py` adds random forest, extra trees, k-nearest neighbours, support vector regression, a small neural network and an average of four forecasts (none beats gradient boosting), and two ranges: adaptive conformal inference (89.8% covered, from 86.0%) and conformalised quantile regression; unit tests for the adaptive range. Same day: five grids widened after edge choices (now recorded in the results); three models got worse on 2010, reported.
 
+**v2.6 (19 Dec 2026):** `message_check.py` runs the unchanged forecast setup and naming rule on four REFIT homes (125 messages): 13 name an appliance that stood out on a possible reading, 87 name "everything else", 7 rest on a frozen or impossible plug reading; unit tests added. The naming rule moved into one function, `name_part`, shared by both scripts; `analysis.py` gives the same output files byte for byte.
+
 **v2.2 (8 Dec 2026), wording and checks after a second review (no result changed):** "scored once" removed (the test year was opened more than once); the explanation claim now says what the 30% rule checks; range shortfalls named for Aug, Oct and Nov too; the error tile labels 17.6% as MAPE; full dataset citation; the PDF carries the AI-help note; the data checksum now stops the run instead of warning; unit tests and fully pinned requirements added.
 
 ## Reproduce
@@ -130,9 +169,10 @@ cd data && unzip household_power.zip && cd ..
 .venv/bin/python checks.py        # ~15 s; second-review checks: results/checks.json
 .venv/bin/python extension.py     # ~40 s; v2.4: euros, public holidays: results/extension.json
 .venv/bin/python more_models.py   # ~2 min; v2.5: more models and ranges: results/more_models.json
+.venv/bin/python message_check.py # ~40 s; v2.6: the messages on four REFIT homes: results/message_check.json
 .venv/bin/python make_report.py   # builds the report (the PDF needs Google Chrome)
 ```
-Tested with Python 3.14.7; `requirements.txt` pins every package. Report numbers are read from `results/`; a few fixed wording choices (such as the 25–26 Feb example) are written in `make_report.py`. `.venv/bin/python -m pytest -q` runs the unit tests. `TEST_SCENARIOS.md` records a fresh-clone run as a new user, and what happens with missing or damaged data.
+Tested with Python 3.14.7; `requirements.txt` pins every package. Report numbers are read from `results/`; a few fixed wording choices (such as the 25–26 Feb example) are written in `make_report.py`. `.venv/bin/python -m pytest -q` runs the unit tests. `message_check.py` reads the committed `results/refit_daily.csv`. To rebuild that file from the raw readings, download the six `CLEAN_House*.csv` files from [Zenodo record 5063428](https://zenodo.org/records/5063428) (2.2 GB) into `data/refit/` and run `.venv/bin/python message_check.py --from-raw` (about 3 min; it checks each file's md5). `TEST_SCENARIOS.md` records a fresh-clone run as a new user, and what happens with missing or damaged data.
 
 ## Authorship
 By Haseeb Ur Rehman. The code was written with the help of an AI coding assistant.

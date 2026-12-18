@@ -127,6 +127,50 @@ if os.path.exists(MMF):
 <li><b>February is still too low</b>: the misses come in a run before the range has widened enough. CQR helps February but moves the shortfall to August. Weather data would probably help February more than any range method.</li>
 </ul>"""
 
+# v2.6 additions (results/message_check.json, from message_check.py); optional
+MCF = R("message_check.json")
+v26 = ""
+if os.path.exists(MCF):
+    MCK = json.load(open(MCF))
+    MP, MCI, HM = MCK["pooled"], MCK["pooled_ci95"], [MCK["homes"][str(h)] for h in MCK["homes_without_solar_on_the_meter"]]
+    n_msg, n_named = MP["messages"], MP["named"]
+    m_cnt = lambda key, of: round(MP[key] * of / 100)
+    m_row = lambda text, key, of, bold=False: (
+        f"<tr{' class=hl' if bold else ''}><td>{text}</td><td class=n>{m_cnt(key, of)} of {of}</td><td class=n>{MP[key]:.0f}%</td>"
+        f"<td class=n>{MCI[key][0]:.0f} to {MCI[key][1]:.0f}%</td></tr>")
+    m_per30 = [h["messages_per_30_days"] for h in HM]
+    m_plug = [h["plugs_share_of_use_pct"] for h in HM]
+    m_cov = [h["range_coverage_pct"] for h in HM]
+    m_days = sum(h["days_with_a_range"] for h in HM)
+    else_n = m_cnt("named_part_is_everything_else_pct", n_named)
+    none_n = n_msg - n_named
+    good_n = m_cnt("names_an_appliance_that_stood_out_and_reading_is_possible_pct", n_msg)
+    gb7 = "; ".join(f"{h['gb_minus_7day_ci95'][0] + 0:+.2f} to {h['gb_minus_7day_ci95'][1]:+.2f}" for h in HM)
+    none_clear = all(h["gb_minus_7day_ci95"][0] <= 0 <= h["gb_minus_7day_ci95"][1] for h in HM)
+    v26 = f"""
+<div class="page"></div>
+<h2 style="border-top:0;padding-top:0;margin-top:0">v2.6 (19 Dec 2026): the messages checked on other homes</h2>
+<p class="ci">Added after the results above, which don't change (<code>message_check.py</code>, <code>results/message_check.json</code>). The same forecast setup, range type and naming rule, with nothing tuned, on REFIT: UK homes with a whole-home meter and nine appliance plugs each (Murray, Stankovic &amp; Stankovic, 2017, CC BY 4.0; the six homes on Zenodo record 5063428). Each day is forecast from earlier days only. Two of the six homes have solar panels that the whole-home meter counted as use, so the numbers are from the other four: {m_days:,} days with a range, {n_msg} messages.</p>
+<table><tr><th>For each message, by the home's own meters</th><th class=n>Messages</th><th class=n>Share</th><th class=n>95% interval</th></tr>
+{m_row("No single part can be named", "no_part_named_pct", n_msg)}
+{m_row("The named part is “everything else”", "named_part_is_everything_else_pct", n_named)}
+{m_row("The named part really changed: beyond every one of its last 8 same weekdays", "named_part_beyond_its_last_8_weekdays_pct", n_named)}
+{m_row("The named part moved by more than the whole surprise", "named_part_bigger_than_the_surprise_pct", n_named)}
+{m_row("The day was inside what the home did on its last 8 same weekdays", "day_inside_its_last_8_weekdays_pct", n_msg)}
+{m_row("A “high” day at or below the usual weekday, or a “low” day at or above it", "day_on_other_side_of_usual_weekday_pct", n_msg)}
+{m_row("The message rests on a reading that cannot be right", "rests_on_a_reading_that_cannot_be_right_pct", n_msg)}
+{m_row("<b>The message names an appliance that stood out, on a possible reading</b>", "names_an_appliance_that_stood_out_and_reading_is_possible_pct", n_msg, True)}
+</table>
+<p class="ci">A home gets {30 * n_msg / m_days:.1f} messages per 30 days ({min(m_per30):.1f} to {max(m_per30):.1f} by home). Intervals resample whole weeks within these four homes.</p>
+<ul>
+<li><b>About one message in ten gives a family a cause it can check.</b> Of {n_msg} messages, {else_n} name “everything else”, {none_n} name nothing and {n_msg - else_n - none_n} name an appliance; {good_n} of those appliances stood out on a reading that can be right.</li>
+<li><b>The plugs see too little of the home.</b> Nine plugs carry {min(m_plug):.0f} to {max(m_plug):.0f}% of each home's electricity; lighting, cooking and showers sit in “everything else”. The naming rule is only as good as the metering under it.</li>
+<li><b>One message in four flags a day the home has had before.</b> The stronger false alarm found by hand in the French house, a “high” day not above the usual weekday, is rare here. The message compares with the forecast but shows the usual weekday; it should say which one it means.</li>
+<li><b>A frozen plug writes a confident, wrong message.</b> On 31 Aug 2014 one tumble-dryer plug stayed at exactly 1,987 W for 24 hours: 47.7 kWh on a day the whole home used 33.6. This is the frozen-reading fault of the meter-data-quality project: the reading has to be checked before the message is written.</li>
+<li><b>The forecast result repeats.</b> Gradient boosting is {'not clearly better than the 7-day average in any of the four homes' if none_clear else 'clearly different from the 7-day average in at least one home'} (its MAE minus the 7-day average's, kWh: {gb7}). The range covered {min(m_cov):.0f} to {max(m_cov):.0f}% of days by home, against a target of 90%.</li>
+</ul>
+<p class="ci">Limits: four homes in one English town, 2013–2015; plug labels are from the start of the study; “really changed” and the frozen-plug rule (1 kW unchanged for 3 hours, written after seeing the frozen days) are my definitions; this counts what a message claims against the meters, not whether a person understands it. Next, not done: rewrite the messages on these findings and run the check again.</p>"""
+
 # Second review (results/checks.json, from checks.py)
 C = json.load(open(R("checks.json")))
 B, EV, RV = C["baselines"], C["events"], C["review_points"]
@@ -318,7 +362,8 @@ On the ten 2010 holidays the model was too high on some (New Year's Day, Easter 
 <p><b>Privacy.</b> Minute-level meter data shows when people wake, cook, leave and come home, and when the home is empty: this very analysis found {RV['low_flags_with_no_kitchen_use']} low days with no kitchen use, most likely nobody home. Used for real, the forecast and the messages need only daily totals per part of the home; those should be computed on the household's own device or by the utility, only the household should see its messages, raw minute data should be kept no longer than needed, and sub-meter detail should need the household's consent. This project uses a public research dataset (UCI, CC BY 4.0) of one anonymous home.</p>
 
 {v25}
-<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python checks.py &amp;&amp; .venv/bin/python extension.py &amp;&amp; .venv/bin/python more_models.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
+{v26}
+<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python checks.py &amp;&amp; .venv/bin/python extension.py &amp;&amp; .venv/bin/python more_models.py &amp;&amp; .venv/bin/python message_check.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
 </body></html>"""
 
 open(OUT + ".html", "w").write(html)

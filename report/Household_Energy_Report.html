@@ -182,5 +182,28 @@ On the ten 2010 holidays the model was too high on some (New Year's Day, Easter 
 <li><b>It costs width and changes the flags:</b> a wider range flags fewer days.</li>
 <li><b>February is still too low</b>: the misses come in a run before the range has widened enough. CQR helps February but moves the shortfall to August. Weather data would probably help February more than any range method.</li>
 </ul>
-<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python checks.py &amp;&amp; .venv/bin/python extension.py &amp;&amp; .venv/bin/python more_models.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
+
+<div class="page"></div>
+<h2 style="border-top:0;padding-top:0;margin-top:0">v2.6 (19 Dec 2026): the messages checked on other homes</h2>
+<p class="ci">Added after the results above, which don't change (<code>message_check.py</code>, <code>results/message_check.json</code>). The same forecast setup, range type and naming rule, with nothing tuned, on REFIT: UK homes with a whole-home meter and nine appliance plugs each (Murray, Stankovic &amp; Stankovic, 2017, CC BY 4.0; the six homes on Zenodo record 5063428). Each day is forecast from earlier days only. Two of the six homes have solar panels that the whole-home meter counted as use, so the numbers are from the other four: 1,358 days with a range, 125 messages.</p>
+<table><tr><th>For each message, by the home's own meters</th><th class=n>Messages</th><th class=n>Share</th><th class=n>95% interval</th></tr>
+<tr><td>No single part can be named</td><td class=n>13 of 125</td><td class=n>10%</td><td class=n>5 to 16%</td></tr>
+<tr><td>The named part is “everything else”</td><td class=n>87 of 112</td><td class=n>78%</td><td class=n>68 to 86%</td></tr>
+<tr><td>The named part really changed: beyond every one of its last 8 same weekdays</td><td class=n>87 of 112</td><td class=n>78%</td><td class=n>70 to 86%</td></tr>
+<tr><td>The named part moved by more than the whole surprise</td><td class=n>22 of 112</td><td class=n>20%</td><td class=n>12 to 29%</td></tr>
+<tr><td>The day was inside what the home did on its last 8 same weekdays</td><td class=n>33 of 125</td><td class=n>26%</td><td class=n>19 to 35%</td></tr>
+<tr><td>A “high” day at or below the usual weekday, or a “low” day at or above it</td><td class=n>2 of 125</td><td class=n>2%</td><td class=n>0 to 4%</td></tr>
+<tr><td>The message rests on a reading that cannot be right</td><td class=n>7 of 125</td><td class=n>6%</td><td class=n>2 to 11%</td></tr>
+<tr class=hl><td><b>The message names an appliance that stood out, on a possible reading</b></td><td class=n>13 of 125</td><td class=n>10%</td><td class=n>5 to 17%</td></tr>
+</table>
+<p class="ci">A home gets 2.8 messages per 30 days (1.6 to 3.9 by home). Intervals resample whole weeks within these four homes.</p>
+<ul>
+<li><b>About one message in ten gives a family a cause it can check.</b> Of 125 messages, 87 name “everything else”, 13 name nothing and 25 name an appliance; 13 of those appliances stood out on a reading that can be right.</li>
+<li><b>The plugs see too little of the home.</b> Nine plugs carry 32 to 48% of each home's electricity; lighting, cooking and showers sit in “everything else”. The naming rule is only as good as the metering under it.</li>
+<li><b>One message in four flags a day the home has had before.</b> The stronger false alarm found by hand in the French house, a “high” day not above the usual weekday, is rare here. The message compares with the forecast but shows the usual weekday; it should say which one it means.</li>
+<li><b>A frozen plug writes a confident, wrong message.</b> On 31 Aug 2014 one tumble-dryer plug stayed at exactly 1,987 W for 24 hours: 47.7 kWh on a day the whole home used 33.6. This is the frozen-reading fault of the meter-data-quality project: the reading has to be checked before the message is written.</li>
+<li><b>The forecast result repeats.</b> Gradient boosting is not clearly better than the 7-day average in any of the four homes (its MAE minus the 7-day average's, kWh: -0.50 to +0.22; -0.68 to +0.08; +0.00 to +0.24; -1.11 to +0.06). The range covered 87 to 95% of days by home, against a target of 90%.</li>
+</ul>
+<p class="ci">Limits: four homes in one English town, 2013–2015; plug labels are from the start of the study; “really changed” and the frozen-plug rule (1 kW unchanged for 3 hours, written after seeing the frozen days) are my definitions; this counts what a message claims against the meters, not whether a person understands it. Next, not done: rewrite the messages on these findings and run the check again.</p>
+<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python checks.py &amp;&amp; .venv/bin/python extension.py &amp;&amp; .venv/bin/python more_models.py &amp;&amp; .venv/bin/python message_check.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
 </body></html>

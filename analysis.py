@@ -167,6 +167,14 @@ def block_bootstrap_diff(a, b, idx, rng):
     return [round(float(x), 2) for x in np.percentile(out, [2.5, 97.5])]
 
 
+def name_part(diffs, flag, gap):
+    """The part that moved most in the flag's direction, and whether to name it in the message.
+    A part is named only if its own change covers a real share of the surprise; otherwise nothing stands out."""
+    sign = 1 if flag == "high" else -1
+    key = max(diffs, key=lambda s: sign * diffs[s])
+    return key, bool(sign * diffs[key] >= CLEAR_SHARE * abs(gap))
+
+
 def main():
     os.makedirs(RES, exist_ok=True)
     os.makedirs(REP, exist_ok=True)
@@ -236,11 +244,9 @@ def main():
         if any(np.isnan(v) for v in diffs.values()):
             continue
         sign = 1 if r["flag"] == "high" else -1
-        key = max(diffs, key=lambda s: sign * diffs[s])
         moved = sum(v for v in diffs.values() if sign * v > 0)  # total change in the flag's direction
         gap = r["actual"] - r["gradient_boosting"]
-        # Name a part only if its own change covers a real share of the surprise; otherwise say nothing stands out.
-        clear = sign * diffs[key] >= CLEAR_SHARE * abs(gap)
+        key, clear = name_part(diffs, r["flag"], gap)
         expl.append({"date": d.date().isoformat(), "weekday": d.day_name(), "flag": r["flag"],
                      "actual_kWh": round(r["actual"], 1), "expected_kWh": round(r["gradient_boosting"], 1),
                      "range_low": round(r["low"], 1), "range_high": round(r["high"], 1),

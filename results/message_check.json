@@ -1,0 +1,329 @@
+{
+  "data": "REFIT cleaned (Murray, Stankovic & Stankovic 2017, CC BY 4.0), the six houses on Zenodo record 5063428",
+  "settings_from_the_French_house": {
+    "setup": "shallow",
+    "range_type": "scaled",
+    "level": 0.9,
+    "naming_share": 0.3
+  },
+  "walk_forward": {
+    "warmup_days": 168,
+    "refit_every_days": 28,
+    "min_earlier_forecasts_for_a_range": 84
+  },
+  "homes_without_solar_on_the_meter": [
+    1,
+    2,
+    4,
+    5
+  ],
+  "pooled": {
+    "messages": 125,
+    "high": 72,
+    "low": 53,
+    "no_part_named_pct": 10.4,
+    "named": 112,
+    "named_part_is_everything_else_pct": 77.7,
+    "named_part_beyond_its_last_8_weekdays_pct": 77.7,
+    "named_part_bigger_than_the_surprise_pct": 19.6,
+    "day_inside_its_last_8_weekdays_pct": 26.4,
+    "day_on_other_side_of_usual_weekday_pct": 1.6,
+    "names_an_appliance_that_stood_out_pct": 15.2,
+    "rests_on_a_reading_that_cannot_be_right_pct": 5.6,
+    "names_an_appliance_that_stood_out_and_reading_is_possible_pct": 10.4
+  },
+  "pooled_ci95": {
+    "no_part_named_pct": [
+      5.1,
+      16.3
+    ],
+    "named_part_is_everything_else_pct": [
+      67.5,
+      86.5
+    ],
+    "named_part_beyond_its_last_8_weekdays_pct": [
+      69.7,
+      85.7
+    ],
+    "named_part_bigger_than_the_surprise_pct": [
+      11.7,
+      28.7
+    ],
+    "day_inside_its_last_8_weekdays_pct": [
+      18.7,
+      34.7
+    ],
+    "day_on_other_side_of_usual_weekday_pct": [
+      0.0,
+      4.2
+    ],
+    "names_an_appliance_that_stood_out_pct": [
+      8.0,
+      23.8
+    ],
+    "rests_on_a_reading_that_cannot_be_right_pct": [
+      1.6,
+      10.7
+    ],
+    "names_an_appliance_that_stood_out_and_reading_is_possible_pct": [
+      5.0,
+      17.2
+    ]
+  },
+  "high_days_only": {
+    "messages": 72,
+    "high": 72,
+    "low": 0,
+    "no_part_named_pct": 5.6,
+    "named": 68,
+    "named_part_is_everything_else_pct": 64.7,
+    "named_part_beyond_its_last_8_weekdays_pct": 80.9,
+    "named_part_bigger_than_the_surprise_pct": 27.9,
+    "day_inside_its_last_8_weekdays_pct": 26.4,
+    "day_on_other_side_of_usual_weekday_pct": 2.8,
+    "names_an_appliance_that_stood_out_pct": 26.4,
+    "rests_on_a_reading_that_cannot_be_right_pct": 8.3,
+    "names_an_appliance_that_stood_out_and_reading_is_possible_pct": 18.1
+  },
+  "low_days_only": {
+    "messages": 53,
+    "high": 0,
+    "low": 53,
+    "no_part_named_pct": 17.0,
+    "named": 44,
+    "named_part_is_everything_else_pct": 97.7,
+    "named_part_beyond_its_last_8_weekdays_pct": 72.7,
+    "named_part_bigger_than_the_surprise_pct": 6.8,
+    "day_inside_its_last_8_weekdays_pct": 26.4,
+    "day_on_other_side_of_usual_weekday_pct": 0.0,
+    "names_an_appliance_that_stood_out_pct": 0.0,
+    "rests_on_a_reading_that_cannot_be_right_pct": 1.9,
+    "names_an_appliance_that_stood_out_and_reading_is_possible_pct": 0.0
+  },
+  "named_parts": {
+    "everything else": 87,
+    "tumble dryer": 13,
+    "electric heater": 5,
+    "dishwasher": 3,
+    "washing machine (2)": 2,
+    "computer": 2
+  },
+  "homes": {
+    "1": {
+      "solar_on_the_meter": false,
+      "first_day": "2013-10-09",
+      "last_day": "2015-07-10",
+      "days_kept": 550,
+      "days_dropped": 90,
+      "mean_daily_kWh": 11.5,
+      "plugs_share_of_use_pct": 34.2,
+      "days_with_a_range": 344,
+      "range_coverage_pct": 94.8,
+      "flagged_days": 18,
+      "messages_per_30_days": 1.6,
+      "MAE_kWh": {
+        "same_day_last_week": 3.36,
+        "last_7_day_average": 2.45,
+        "gradient_boosting": 2.31
+      },
+      "scored_days": 300,
+      "gb_minus_7day_ci95": [
+        -0.5,
+        0.22
+      ],
+      "messages": 18,
+      "high": 13,
+      "low": 5,
+      "no_part_named_pct": 16.7,
+      "named": 15,
+      "named_part_is_everything_else_pct": 66.7,
+      "named_part_beyond_its_last_8_weekdays_pct": 53.3,
+      "named_part_bigger_than_the_surprise_pct": 20.0,
+      "day_inside_its_last_8_weekdays_pct": 44.4,
+      "day_on_other_side_of_usual_weekday_pct": 11.1,
+      "names_an_appliance_that_stood_out_pct": 16.7,
+      "rests_on_a_reading_that_cannot_be_right_pct": 0.0,
+      "names_an_appliance_that_stood_out_and_reading_is_possible_pct": 16.7
+    },
+    "2": {
+      "solar_on_the_meter": false,
+      "first_day": "2013-09-17",
+      "last_day": "2015-05-28",
+      "days_kept": 450,
+      "days_dropped": 169,
+      "mean_daily_kWh": 11.1,
+      "plugs_share_of_use_pct": 32.2,
+      "days_with_a_range": 327,
+      "range_coverage_pct": 87.2,
+      "flagged_days": 42,
+      "messages_per_30_days": 3.9,
+      "MAE_kWh": {
+        "same_day_last_week": 5.14,
+        "last_7_day_average": 3.78,
+        "gradient_boosting": 3.48
+      },
+      "scored_days": 291,
+      "gb_minus_7day_ci95": [
+        -0.68,
+        0.08
+      ],
+      "messages": 42,
+      "high": 20,
+      "low": 22,
+      "no_part_named_pct": 2.4,
+      "named": 41,
+      "named_part_is_everything_else_pct": 92.7,
+      "named_part_beyond_its_last_8_weekdays_pct": 78.0,
+      "named_part_bigger_than_the_surprise_pct": 12.2,
+      "day_inside_its_last_8_weekdays_pct": 26.2,
+      "day_on_other_side_of_usual_weekday_pct": 0.0,
+      "names_an_appliance_that_stood_out_pct": 4.8,
+      "rests_on_a_reading_that_cannot_be_right_pct": 4.8,
+      "names_an_appliance_that_stood_out_and_reading_is_possible_pct": 0.0
+    },
+    "3": {
+      "solar_on_the_meter": true,
+      "first_day": "2013-09-25",
+      "last_day": "2015-06-02",
+      "days_kept": 535,
+      "days_dropped": 81,
+      "mean_daily_kWh": 16.3,
+      "plugs_share_of_use_pct": 43.5,
+      "days_with_a_range": 331,
+      "range_coverage_pct": 92.7,
+      "flagged_days": 24,
+      "messages_per_30_days": 2.2,
+      "MAE_kWh": {
+        "same_day_last_week": 4.54,
+        "last_7_day_average": 3.69,
+        "gradient_boosting": 4.06
+      },
+      "scored_days": 297,
+      "gb_minus_7day_ci95": [
+        0.08,
+        0.68
+      ],
+      "messages": 24,
+      "high": 16,
+      "low": 8,
+      "no_part_named_pct": 8.3,
+      "named": 22,
+      "named_part_is_everything_else_pct": 68.2,
+      "named_part_beyond_its_last_8_weekdays_pct": 81.8,
+      "named_part_bigger_than_the_surprise_pct": 4.5,
+      "day_inside_its_last_8_weekdays_pct": 25.0,
+      "day_on_other_side_of_usual_weekday_pct": 0.0,
+      "names_an_appliance_that_stood_out_pct": 25.0,
+      "rests_on_a_reading_that_cannot_be_right_pct": 0.0,
+      "names_an_appliance_that_stood_out_and_reading_is_possible_pct": 25.0
+    },
+    "4": {
+      "solar_on_the_meter": false,
+      "first_day": "2013-10-11",
+      "last_day": "2015-07-07",
+      "days_kept": 528,
+      "days_dropped": 107,
+      "mean_daily_kWh": 9.1,
+      "plugs_share_of_use_pct": 47.4,
+      "days_with_a_range": 325,
+      "range_coverage_pct": 90.2,
+      "flagged_days": 32,
+      "messages_per_30_days": 3.0,
+      "MAE_kWh": {
+        "same_day_last_week": 1.42,
+        "last_7_day_average": 1.04,
+        "gradient_boosting": 1.15
+      },
+      "scored_days": 286,
+      "gb_minus_7day_ci95": [
+        -0.0,
+        0.24
+      ],
+      "messages": 32,
+      "high": 19,
+      "low": 13,
+      "no_part_named_pct": 18.8,
+      "named": 26,
+      "named_part_is_everything_else_pct": 84.6,
+      "named_part_beyond_its_last_8_weekdays_pct": 92.3,
+      "named_part_bigger_than_the_surprise_pct": 19.2,
+      "day_inside_its_last_8_weekdays_pct": 15.6,
+      "day_on_other_side_of_usual_weekday_pct": 0.0,
+      "names_an_appliance_that_stood_out_pct": 9.4,
+      "rests_on_a_reading_that_cannot_be_right_pct": 0.0,
+      "names_an_appliance_that_stood_out_and_reading_is_possible_pct": 9.4
+    },
+    "5": {
+      "solar_on_the_meter": false,
+      "first_day": "2013-09-26",
+      "last_day": "2015-07-06",
+      "days_kept": 576,
+      "days_dropped": 73,
+      "mean_daily_kWh": 17.9,
+      "plugs_share_of_use_pct": 47.5,
+      "days_with_a_range": 362,
+      "range_coverage_pct": 90.9,
+      "flagged_days": 33,
+      "messages_per_30_days": 2.7,
+      "MAE_kWh": {
+        "same_day_last_week": 5.12,
+        "last_7_day_average": 4.77,
+        "gradient_boosting": 4.23
+      },
+      "scored_days": 329,
+      "gb_minus_7day_ci95": [
+        -1.11,
+        0.06
+      ],
+      "messages": 33,
+      "high": 20,
+      "low": 13,
+      "no_part_named_pct": 9.1,
+      "named": 30,
+      "named_part_is_everything_else_pct": 56.7,
+      "named_part_beyond_its_last_8_weekdays_pct": 76.7,
+      "named_part_bigger_than_the_surprise_pct": 30.0,
+      "day_inside_its_last_8_weekdays_pct": 27.3,
+      "day_on_other_side_of_usual_weekday_pct": 0.0,
+      "names_an_appliance_that_stood_out_pct": 33.3,
+      "rests_on_a_reading_that_cannot_be_right_pct": 15.2,
+      "names_an_appliance_that_stood_out_and_reading_is_possible_pct": 21.2
+    },
+    "11": {
+      "solar_on_the_meter": true,
+      "first_day": "2014-06-03",
+      "last_day": "2015-06-30",
+      "days_kept": 340,
+      "days_dropped": 53,
+      "mean_daily_kWh": 10.9,
+      "plugs_share_of_use_pct": 18.9,
+      "days_with_a_range": 111,
+      "range_coverage_pct": 92.8,
+      "flagged_days": 8,
+      "messages_per_30_days": 2.2,
+      "MAE_kWh": {
+        "same_day_last_week": 3.71,
+        "last_7_day_average": 2.83,
+        "gradient_boosting": 3.1
+      },
+      "scored_days": 84,
+      "gb_minus_7day_ci95": [
+        -0.04,
+        0.61
+      ],
+      "messages": 8,
+      "high": 6,
+      "low": 2,
+      "no_part_named_pct": 12.5,
+      "named": 7,
+      "named_part_is_everything_else_pct": 100.0,
+      "named_part_beyond_its_last_8_weekdays_pct": 100.0,
+      "named_part_bigger_than_the_surprise_pct": 42.9,
+      "day_inside_its_last_8_weekdays_pct": 12.5,
+      "day_on_other_side_of_usual_weekday_pct": 0.0,
+      "names_an_appliance_that_stood_out_pct": 0.0,
+      "rests_on_a_reading_that_cannot_be_right_pct": 0.0,
+      "names_an_appliance_that_stood_out_and_reading_is_possible_pct": 0.0
+    }
+  }
+}
