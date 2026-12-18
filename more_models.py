@@ -45,12 +45,22 @@ def scaled(model):
 
 
 GRIDS = {
-    "random_forest": [dict(min_samples_leaf=l, max_features=f) for l in (5, 10, 20, 40) for f in (0.5, 1.0)],
-    "extra_trees": [dict(min_samples_leaf=l, max_features=f) for l in (5, 10, 20, 40) for f in (0.5, 1.0)],
-    "knn": [dict(n_neighbors=k) for k in (10, 20, 40, 80)],
-    "svr": [dict(C=c, epsilon=e) for c in (0.3, 1, 3, 10) for e in (0.1, 0.3)],
-    "mlp": [dict(hidden_layer_sizes=h, alpha=a) for h in ((16,), (32,), (32, 16)) for a in (0.01, 0.1, 1.0)],
+    # Widened 18 Dec 2026: the first run chose max_features 0.5, k 80, C 0.3 and alpha 1.0, all at an edge.
+    # Tree grids now reach the natural ends: leaf 1, and 0.1 = one of the 10 inputs per split.
+    "random_forest": [dict(min_samples_leaf=l, max_features=f) for l in (1, 2, 5, 10, 20, 40)
+                      for f in (0.1, 0.2, 0.33, 0.5, 1.0)],
+    "extra_trees": [dict(min_samples_leaf=l, max_features=f) for l in (1, 2, 5, 10, 20, 40)
+                    for f in (0.1, 0.2, 0.33, 0.5, 1.0)],
+    "knn": [dict(n_neighbors=k) for k in (10, 20, 40, 80, 160, 320)],
+    "svr": [dict(C=c, epsilon=e) for c in (0.03, 0.1, 0.3, 1, 3, 10) for e in (0.03, 0.1, 0.3)],
+    "mlp": [dict(hidden_layer_sizes=h, alpha=a) for h in ((16,), (32,), (32, 16)) for a in (0.01, 0.1, 1.0, 3.0, 10.0)],
 }
+
+
+def at_edge(grid, kw):
+    """Numeric settings whose chosen value is the smallest or largest the grid tried."""
+    return [k for k, v in kw.items() if isinstance(v, (int, float)) and len({g[k] for g in grid}) > 1
+            and v in (min(g[k] for g in grid), max(g[k] for g in grid))]
 
 
 def build(name, kw):
@@ -155,7 +165,7 @@ def main():
             tried.append((mae(p, yv), kw))
         best = min(tried, key=lambda t: t[0])
         out["choices_on_2009"][name] = {"settings": best[1], "val_MAE_kWh": round(best[0], 3),
-                                        "settings_tried": len(grid)}
+                                        "settings_tried": len(grid), "at_edge_of_grid": at_edge(grid, best[1])}
         val_mae[name] = best[0]
         print(name, out["choices_on_2009"][name], flush=True)
     hw = min(((mae(holt_winters(y, a, g)[val], yv), a, g)

@@ -116,9 +116,9 @@ if os.path.exists(MMF):
 <p class="ci">Added after the results above, which don't change (<code>more_models.py</code>, <code>results/more_models.json</code>). Every setting was chosen on 2009 with models fitted on 2006–2008, then refitted on 2006–2009 and scored on 2010: one more look at the test year.</p>
 <table><tr><th>Model ({T10['days']} days where all have a forecast)</th><th class=n>MAE 2009</th><th class=n>MAE 2010</th><th>This minus gradient boosting (95%)</th><th>This minus 7-day average (95%)</th></tr>{mrows}</table>
 <ul>
-<li><b>No new model beats gradient boosting.</b> Random forest, extra trees and the average of four tie with it; the neural network, k-nearest neighbours and support vector regression are worse.</li>
-<li><b>Six new models mean more chances of a lucky win,</b> so the intervals were also widened for six comparisons (Bonferroni, {T10['bonferroni_level']*100:.1f}%). After that only the average of four still beats the 7-day average, and only just ({rng_(av['this_minus_last_7_day_average_ci_bonferroni'])} kWh).</li>
-<li><b>2009 would have picked the average of four</b> (best 2009 MAE); on 2010 it scores the same as gradient boosting: a safer choice, not a better one.</li>
+<li><b>No new model beats gradient boosting.</b> Random forest, extra trees and the average of four tie with it; support vector regression, the neural network and k-nearest neighbours are worse.</li>
+<li><b>Only the average of four beats the 7-day average</b> at 95%. With six new models a lucky win is likely, so the intervals were also widened for six comparisons (Bonferroni, {T10['bonferroni_level']*100:.1f}%); the average of four stays ahead, only just ({rng_(av['this_minus_last_7_day_average_ci_bonferroni'])} kWh).</li>
+<li><b>A better 2009 score did not mean a better 2010.</b> The first grids stopped at an edge for five models. Widening them improved four on 2009 (k-nearest neighbours kept 80), but random forest, extra trees and support vector regression got worse on 2010. 2009 would now pick support vector regression, which loses to gradient boosting on 2010; gradient boosting itself was second to last on 2009. The average of four, close second on 2009 and level with gradient boosting on 2010, is the safer pick.</li>
 </ul>
 <table><tr><th>Range (target 90%, 2010)</th><th class=n>Covered</th><th class=n>February</th><th>Worst month</th><th class=n>Mean width kWh</th><th class=n>Days flagged</th></tr>{rrows}</table>
 <ul>

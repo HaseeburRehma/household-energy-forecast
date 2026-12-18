@@ -57,22 +57,22 @@ Forecasts each day's electricity use for one household at midnight, from its own
 - **Privacy.** Minute-level data shows when people wake, cook, leave and come home, and when the home is empty: this analysis itself found 17 low days with no kitchen use, most likely nobody home. Used for real, the forecast and messages need only daily totals per part of the home. Compute them on the household's device or at the utility, show messages only to the household, keep raw minute data no longer than needed, and ask consent for sub-meter detail. This project uses a public research dataset (UCI, CC BY 4.0) of one anonymous home.
 
 ## v2.5 (18 Dec 2026): more models and an adaptive range
-`more_models.py` (about 30 s; results in `results/more_models.json` and `results/more_models_predictions.csv`); the results above don't change. Every setting was chosen on 2009 with models fitted on Dec 2006 – Dec 2008, then refitted on Dec 2006 – Dec 2009 and scored on 2010. That is one more look at the 2010 test year (see Limitations).
+`more_models.py` (about 2 min; results in `results/more_models.json` and `results/more_models_predictions.csv`); the results above don't change. Every setting was chosen on 2009 with models fitted on Dec 2006 – Dec 2008, then refitted on Dec 2006 – Dec 2009 and scored on 2010. That is one more look at the 2010 test year (see Limitations).
 
 | Model (274 days where all have a forecast) | Chosen on 2009 | MAE 2009 | MAE 2010 | This minus gradient boosting (95%) | This minus 7-day average (95%) |
 |---|---|---|---|---|---|
-| Random forest | leaf 10, half the inputs per split | 4.53 | 4.05 | −0.05 (−0.30 to +0.21) | −0.41 (−0.76 to −0.09) |
-| Extra trees | leaf 10, half the inputs per split | 4.34 | 4.10 | −0.00 (−0.23 to +0.23) | −0.36 (−0.74 to −0.01) |
-| Gradient boosting (analysis.py) | shallow | 4.55 | 4.10 | — | −0.36 (−0.78 to +0.08) |
-| Average of gradient boosting, Holt-Winters, ridge, 7-day average | — | **4.27** | 4.12 | +0.02 (−0.22 to +0.26) | −0.34 (−0.59 to −0.09) |
-| Support vector regression | C 0.3, ε 0.1 | 4.28 | 4.39 | +0.29 (+0.06 to +0.53) | −0.07 (−0.49 to +0.33) |
-| Small neural network (MLP) | 16 units, strong weight decay | 4.41 | 4.65 | +0.55 (+0.24 to +0.87) | +0.18 (−0.22 to +0.62) |
+| Gradient boosting (analysis.py) | shallow | 4.55 | **4.10** | — | −0.36 (−0.80 to +0.05) |
+| Average of gradient boosting, Holt-Winters, ridge, 7-day average | — | 4.27 | 4.12 | +0.02 (−0.22 to +0.26) | −0.34 (−0.59 to −0.09) |
+| Random forest | leaf 5, one input in ten per split | 4.40 | 4.14 | +0.04 (−0.23 to +0.30) | −0.32 (−0.65 to +0.00) |
+| Extra trees | leaf 5, two inputs in ten per split | 4.31 | 4.19 | +0.09 (−0.18 to +0.36) | −0.27 (−0.63 to +0.08) |
+| Support vector regression | C 0.1, ε 0.03 | **4.26** | 4.46 | +0.36 (+0.03 to +0.71) | −0.00 (−0.43 to +0.44) |
+| Small neural network (MLP) | 16 units, weight decay 3 | 4.35 | 4.48 | +0.38 (+0.09 to +0.67) | +0.02 (−0.40 to +0.47) |
 | k-nearest neighbours | 80 neighbours | 4.45 | 4.66 | +0.56 (+0.13 to +1.05) | +0.20 (−0.30 to +0.74) |
 
-- **No new model beats gradient boosting.** Random forest, extra trees and the average tie with it; the neural network, k-nearest neighbours and support vector regression are worse.
-- **Three models beat the 7-day average at 95%**: random forest, extra trees and the average of four. With six new models, one lucky win is likely, so the intervals were also widened for six comparisons (Bonferroni, 99.2%). After that, only the average of four stays ahead, and only just (−0.67 to −0.00 kWh).
-- **2009 would have picked the average of four** (best 2009 MAE, 4.27). On 2010 it scores the same as gradient boosting, so it is a safer choice, not a better one.
-- **Settings at the edge of their grids:** support vector regression chose the smallest C and k-nearest neighbours the largest k, so wider grids might do a little better. Both still lose to gradient boosting by more than the gap a grid step makes on 2009.
+- **No new model beats gradient boosting.** The average of four, random forest and extra trees tie with it; support vector regression, the neural network and k-nearest neighbours are worse.
+- **Only the average of four beats the 7-day average at 95%.** With six new models one lucky win is likely, so the intervals were also widened for six comparisons (Bonferroni, 99.2%). The average of four stays ahead, only just (−0.67 to −0.01 kWh).
+- **A better 2009 score did not mean a better 2010.** The first run's grids stopped at an edge for five models (`results/more_models.json` now lists any edge choice). Widening them improved four of them on 2009 (k-nearest neighbours kept 80), but random forest, extra trees and support vector regression got worse on 2010; random forest went from 4.05 to 4.14 kWh, so its first result was partly luck. Only the neural network improved (4.65 → 4.48). Two choices still sit at an edge that can hardly move: random forest uses one input per split, the fewest possible, and support vector regression the smallest ε (0.03, near zero).
+- **2009 does not rank the models well for 2010.** It would now pick support vector regression, which loses to gradient boosting on 2010; gradient boosting was second to last on 2009. The average of four, close second on 2009 and level with gradient boosting on 2010, is the safer pick.
 
 **Ranges (target 90%, 2010)**
 
@@ -96,7 +96,7 @@ Forecasts each day's electricity use for one household at midnight, from its own
 - **No weather data, and public holidays don't help** (v2.4). Holidays can show up as "low" days. The reverse also happens: the day-of-year features learn past holidays, so when a holiday moves, normal days get flagged "high". Example: 25–26 Feb 2010 were flagged high because 2007 and 2008 had their lowest week around 27–28 Feb; in 2010 the dip came a week later.
 - **"Unusual" is statistical, not a fault.**
 - **The explanation shows where the change was, not why.**
-- **The 2010 test year was opened more than once.** A first version was scored on it, and the monthly coverage check was added after seeing that version's 2010 breakdown. v2.5 opened it again for six more models and two more ranges; their settings were fixed on 2009 first, and the intervals are also given with a correction for the number of models.
+- **The 2010 test year was opened more than once.** A first version was scored on it, and the monthly coverage check was added after seeing that version's 2010 breakdown. v2.5 opened it again for six more models and two more ranges; their settings were fixed on 2009 first, and the intervals are also given with a correction for the number of models. The same day, after that run's 2010 scores had been seen, five grids were widened because their choice sat at an edge; the new settings were again chosen on 2009 only, and the README reports what changed on 2010, including the losses.
 - **Untested with real residents.**
 
 ## Audit log
@@ -117,7 +117,7 @@ Forecasts each day's electricity use for one household at midnight, from its own
 
 **v2.4 (8 Dec 2026):** `extension.py` adds messages in euros (Eurostat prices), tests French public holidays as forecast inputs (no gain; reported), and a privacy note; the report gains a section on all three.
 
-**v2.5 (18 Dec 2026):** `more_models.py` adds random forest, extra trees, k-nearest neighbours, support vector regression, a small neural network and an average of four forecasts (none beats gradient boosting), and two ranges: adaptive conformal inference (89.8% covered, from 86.0%) and conformalised quantile regression; unit tests for the adaptive range.
+**v2.5 (18 Dec 2026):** `more_models.py` adds random forest, extra trees, k-nearest neighbours, support vector regression, a small neural network and an average of four forecasts (none beats gradient boosting), and two ranges: adaptive conformal inference (89.8% covered, from 86.0%) and conformalised quantile regression; unit tests for the adaptive range. Same day: five grids widened after edge choices (now recorded in the results); three models got worse on 2010, reported.
 
 **v2.2 (8 Dec 2026), wording and checks after a second review (no result changed):** "scored once" removed (the test year was opened more than once); the explanation claim now says what the 30% rule checks; range shortfalls named for Aug, Oct and Nov too; the error tile labels 17.6% as MAPE; full dataset citation; the PDF carries the AI-help note; the data checksum now stops the run instead of warning; unit tests and fully pinned requirements added.
 
@@ -129,7 +129,7 @@ cd data && unzip household_power.zip && cd ..
 .venv/bin/python analysis.py      # ~30 s; writes results/ and the figures, checks the data file's SHA-256
 .venv/bin/python checks.py        # ~15 s; second-review checks: results/checks.json
 .venv/bin/python extension.py     # ~40 s; v2.4: euros, public holidays: results/extension.json
-.venv/bin/python more_models.py   # ~30 s; v2.5: more models and ranges: results/more_models.json
+.venv/bin/python more_models.py   # ~2 min; v2.5: more models and ranges: results/more_models.json
 .venv/bin/python make_report.py   # builds the report (the PDF needs Google Chrome)
 ```
 Tested with Python 3.14.7; `requirements.txt` pins every package. Report numbers are read from `results/`; a few fixed wording choices (such as the 25–26 Feb example) are written in `make_report.py`. `.venv/bin/python -m pytest -q` runs the unit tests. `TEST_SCENARIOS.md` records a fresh-clone run as a new user, and what happens with missing or damaged data.

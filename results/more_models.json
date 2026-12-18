@@ -3,44 +3,53 @@
  "choices_on_2009": {
   "random_forest": {
    "settings": {
-    "min_samples_leaf": 10,
-    "max_features": 0.5
+    "min_samples_leaf": 5,
+    "max_features": 0.1
    },
-   "val_MAE_kWh": 4.53,
-   "settings_tried": 8
+   "val_MAE_kWh": 4.396,
+   "settings_tried": 30,
+   "at_edge_of_grid": [
+    "max_features"
+   ]
   },
   "extra_trees": {
    "settings": {
-    "min_samples_leaf": 10,
-    "max_features": 0.5
+    "min_samples_leaf": 5,
+    "max_features": 0.2
    },
-   "val_MAE_kWh": 4.34,
-   "settings_tried": 8
+   "val_MAE_kWh": 4.306,
+   "settings_tried": 30,
+   "at_edge_of_grid": []
   },
   "knn": {
    "settings": {
     "n_neighbors": 80
    },
    "val_MAE_kWh": 4.454,
-   "settings_tried": 4
+   "settings_tried": 6,
+   "at_edge_of_grid": []
   },
   "svr": {
    "settings": {
-    "C": 0.3,
-    "epsilon": 0.1
+    "C": 0.1,
+    "epsilon": 0.03
    },
-   "val_MAE_kWh": 4.283,
-   "settings_tried": 8
+   "val_MAE_kWh": 4.258,
+   "settings_tried": 18,
+   "at_edge_of_grid": [
+    "epsilon"
+   ]
   },
   "mlp": {
    "settings": {
     "hidden_layer_sizes": [
      16
     ],
-    "alpha": 1.0
+    "alpha": 3.0
    },
-   "val_MAE_kWh": 4.411,
-   "settings_tried": 9
+   "val_MAE_kWh": 4.352,
+   "settings_tried": 15,
+   "at_edge_of_grid": []
   },
   "average_of_four": {
    "val_MAE_kWh": 4.271
@@ -74,60 +83,14 @@
   "days": 274,
   "bonferroni_level": 0.9917,
   "models": {
-   "random_forest": {
-    "MAE_kWh": 4.05,
-    "MAPE_pct": 18.3,
-    "val_2009_MAE_kWh": 4.53,
-    "this_minus_gradient_boosting": -0.05,
-    "this_minus_gradient_boosting_ci95": [
-     -0.3,
-     0.21
-    ],
-    "this_minus_gradient_boosting_ci_bonferroni": [
-     -0.41,
-     0.29
-    ],
-    "this_minus_last_7_day_average": -0.41,
-    "this_minus_last_7_day_average_ci95": [
-     -0.76,
-     -0.09
-    ],
-    "this_minus_last_7_day_average_ci_bonferroni": [
-     -0.86,
-     0.02
-    ]
-   },
-   "extra_trees": {
-    "MAE_kWh": 4.1,
-    "MAPE_pct": 19.0,
-    "val_2009_MAE_kWh": 4.34,
-    "this_minus_gradient_boosting": -0.0,
-    "this_minus_gradient_boosting_ci95": [
-     -0.23,
-     0.23
-    ],
-    "this_minus_gradient_boosting_ci_bonferroni": [
-     -0.31,
-     0.34
-    ],
-    "this_minus_last_7_day_average": -0.36,
-    "this_minus_last_7_day_average_ci95": [
-     -0.74,
-     -0.01
-    ],
-    "this_minus_last_7_day_average_ci_bonferroni": [
-     -0.83,
-     0.11
-    ]
-   },
    "gradient_boosting": {
     "MAE_kWh": 4.1,
     "MAPE_pct": 17.7,
     "val_2009_MAE_kWh": 4.548,
     "this_minus_last_7_day_average": -0.36,
     "this_minus_last_7_day_average_ci95": [
-     -0.78,
-     0.08
+     -0.8,
+     0.05
     ]
    },
    "average_of_four": {
@@ -141,7 +104,7 @@
     ],
     "this_minus_gradient_boosting_ci_bonferroni": [
      -0.3,
-     0.35
+     0.36
     ],
     "this_minus_last_7_day_average": -0.34,
     "this_minus_last_7_day_average_ci95": [
@@ -150,7 +113,53 @@
     ],
     "this_minus_last_7_day_average_ci_bonferroni": [
      -0.67,
-     -0.0
+     -0.01
+    ]
+   },
+   "random_forest": {
+    "MAE_kWh": 4.14,
+    "MAPE_pct": 19.2,
+    "val_2009_MAE_kWh": 4.396,
+    "this_minus_gradient_boosting": 0.04,
+    "this_minus_gradient_boosting_ci95": [
+     -0.23,
+     0.3
+    ],
+    "this_minus_gradient_boosting_ci_bonferroni": [
+     -0.32,
+     0.4
+    ],
+    "this_minus_last_7_day_average": -0.32,
+    "this_minus_last_7_day_average_ci95": [
+     -0.65,
+     0.0
+    ],
+    "this_minus_last_7_day_average_ci_bonferroni": [
+     -0.77,
+     0.11
+    ]
+   },
+   "extra_trees": {
+    "MAE_kWh": 4.19,
+    "MAPE_pct": 19.7,
+    "val_2009_MAE_kWh": 4.306,
+    "this_minus_gradient_boosting": 0.09,
+    "this_minus_gradient_boosting_ci95": [
+     -0.18,
+     0.36
+    ],
+    "this_minus_gradient_boosting_ci_bonferroni": [
+     -0.28,
+     0.45
+    ],
+    "this_minus_last_7_day_average": -0.27,
+    "this_minus_last_7_day_average_ci95": [
+     -0.63,
+     0.08
+    ],
+    "this_minus_last_7_day_average_ci_bonferroni": [
+     -0.75,
+     0.23
     ]
    },
    "holt_winters": {
@@ -168,42 +177,42 @@
      0.15
     ]
    },
-   "svr": {
-    "MAE_kWh": 4.39,
-    "MAPE_pct": 18.9,
-    "val_2009_MAE_kWh": 4.283,
-    "this_minus_gradient_boosting": 0.29,
-    "this_minus_gradient_boosting_ci95": [
-     0.06,
-     0.53
-    ],
-    "this_minus_gradient_boosting_ci_bonferroni": [
-     -0.04,
-     0.6
-    ],
-    "this_minus_last_7_day_average": -0.07,
-    "this_minus_last_7_day_average_ci95": [
-     -0.49,
-     0.33
-    ],
-    "this_minus_last_7_day_average_ci_bonferroni": [
-     -0.62,
-     0.47
-    ]
-   },
    "ridge": {
     "MAE_kWh": 4.42,
     "MAPE_pct": 20.2,
     "val_2009_MAE_kWh": null,
     "this_minus_gradient_boosting": 0.31,
     "this_minus_gradient_boosting_ci95": [
-     0.03,
+     0.01,
      0.61
     ],
     "this_minus_last_7_day_average": -0.05,
     "this_minus_last_7_day_average_ci95": [
-     -0.39,
+     -0.4,
      0.3
+    ]
+   },
+   "svr": {
+    "MAE_kWh": 4.46,
+    "MAPE_pct": 20.9,
+    "val_2009_MAE_kWh": 4.258,
+    "this_minus_gradient_boosting": 0.36,
+    "this_minus_gradient_boosting_ci95": [
+     0.03,
+     0.71
+    ],
+    "this_minus_gradient_boosting_ci_bonferroni": [
+     -0.06,
+     0.85
+    ],
+    "this_minus_last_7_day_average": -0.0,
+    "this_minus_last_7_day_average_ci95": [
+     -0.43,
+     0.44
+    ],
+    "this_minus_last_7_day_average_ci_bonferroni": [
+     -0.58,
+     0.61
     ]
    },
    "last_7_day_average": {
@@ -217,26 +226,26 @@
     ]
    },
    "mlp": {
-    "MAE_kWh": 4.65,
-    "MAPE_pct": 20.2,
-    "val_2009_MAE_kWh": 4.411,
-    "this_minus_gradient_boosting": 0.55,
+    "MAE_kWh": 4.48,
+    "MAPE_pct": 19.6,
+    "val_2009_MAE_kWh": 4.352,
+    "this_minus_gradient_boosting": 0.38,
     "this_minus_gradient_boosting_ci95": [
-     0.24,
-     0.87
+     0.09,
+     0.67
     ],
     "this_minus_gradient_boosting_ci_bonferroni": [
-     0.15,
-     0.95
+     -0.0,
+     0.76
     ],
-    "this_minus_last_7_day_average": 0.18,
+    "this_minus_last_7_day_average": 0.02,
     "this_minus_last_7_day_average_ci95": [
-     -0.22,
-     0.62
+     -0.4,
+     0.47
     ],
     "this_minus_last_7_day_average_ci_bonferroni": [
-     -0.37,
-     0.75
+     -0.55,
+     0.59
     ]
    },
    "knn": {
