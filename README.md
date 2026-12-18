@@ -2,7 +2,7 @@
 
 Forecasts each day's electricity use for one household at midnight, from its own meter history. It flags days outside an expected range and says in plain words which part of the home changed. It also measures how far that forecast and range can be trusted.
 
-**Report:** [`report/Household_Energy_Report.pdf`](report/Household_Energy_Report.pdf) (6 pages, including a second-review page)
+**Report:** [`report/Household_Energy_Report.pdf`](report/Household_Energy_Report.pdf) (7 pages, including a second-review page and the v2.5 models)
 
 ![Forecast against actual daily use, 2010](report/fig_forecast_2010.svg)
 
@@ -56,6 +56,38 @@ Forecasts each day's electricity use for one household at midnight, from its own
 - **Public holidays don't help this household's forecast.** French public holidays (fixed by law; the movable ones from Easter) were tried two ways, chosen on 2009 before 2010 was scored. Three holiday features changed nothing at all: with at least 40 days per leaf, the trees never split on a feature that is true on about 11 days a year (MAE 4.12 kWh before and after, the same 44 flags). Treating a holiday as a Sunday, not chosen, was slightly worse (4.20 kWh; −0.02 to +0.19). On the ten 2010 holidays the model was too high on some (New Year's Day, Easter Monday) and too low on others (14 July, 15 August): no single holiday effect to learn. The 25–26 February false alarm stays, since it is not a public holiday. Official school-holiday dates for 2006–2010 aren't in the government's open calendar (it starts in 2017), so they are not used.
 - **Privacy.** Minute-level data shows when people wake, cook, leave and come home, and when the home is empty: this analysis itself found 17 low days with no kitchen use, most likely nobody home. Used for real, the forecast and messages need only daily totals per part of the home. Compute them on the household's device or at the utility, show messages only to the household, keep raw minute data no longer than needed, and ask consent for sub-meter detail. This project uses a public research dataset (UCI, CC BY 4.0) of one anonymous home.
 
+## v2.5 (18 Dec 2026): more models and an adaptive range
+`more_models.py` (about 30 s; results in `results/more_models.json` and `results/more_models_predictions.csv`); the results above don't change. Every setting was chosen on 2009 with models fitted on Dec 2006 – Dec 2008, then refitted on Dec 2006 – Dec 2009 and scored on 2010. That is one more look at the 2010 test year (see Limitations).
+
+| Model (274 days where all have a forecast) | Chosen on 2009 | MAE 2009 | MAE 2010 | This minus gradient boosting (95%) | This minus 7-day average (95%) |
+|---|---|---|---|---|---|
+| Random forest | leaf 10, half the inputs per split | 4.53 | 4.05 | −0.05 (−0.30 to +0.21) | −0.41 (−0.76 to −0.09) |
+| Extra trees | leaf 10, half the inputs per split | 4.34 | 4.10 | −0.00 (−0.23 to +0.23) | −0.36 (−0.74 to −0.01) |
+| Gradient boosting (analysis.py) | shallow | 4.55 | 4.10 | — | −0.36 (−0.78 to +0.08) |
+| Average of gradient boosting, Holt-Winters, ridge, 7-day average | — | **4.27** | 4.12 | +0.02 (−0.22 to +0.26) | −0.34 (−0.59 to −0.09) |
+| Support vector regression | C 0.3, ε 0.1 | 4.28 | 4.39 | +0.29 (+0.06 to +0.53) | −0.07 (−0.49 to +0.33) |
+| Small neural network (MLP) | 16 units, strong weight decay | 4.41 | 4.65 | +0.55 (+0.24 to +0.87) | +0.18 (−0.22 to +0.62) |
+| k-nearest neighbours | 80 neighbours | 4.45 | 4.66 | +0.56 (+0.13 to +1.05) | +0.20 (−0.30 to +0.74) |
+
+- **No new model beats gradient boosting.** Random forest, extra trees and the average tie with it; the neural network, k-nearest neighbours and support vector regression are worse.
+- **Three models beat the 7-day average at 95%**: random forest, extra trees and the average of four. With six new models, one lucky win is likely, so the intervals were also widened for six comparisons (Bonferroni, 99.2%). After that, only the average of four stays ahead, and only just (−0.67 to −0.00 kWh).
+- **2009 would have picked the average of four** (best 2009 MAE, 4.27). On 2010 it scores the same as gradient boosting, so it is a safer choice, not a better one.
+- **Settings at the edge of their grids:** support vector regression chose the smallest C and k-nearest neighbours the largest k, so wider grids might do a little better. Both still lose to gradient boosting by more than the gap a grid step makes on 2009.
+
+**Ranges (target 90%, 2010)**
+
+| Range | Chosen on 2009 | Covered | February | Worst month | Mean width | Days flagged |
+|---|---|---|---|---|---|---|
+| Scaled split-conformal (analysis.py) | — | 86.0% | 71.4% | Feb 71.4% (p = 0.005) | 17.1 kWh | 44 |
+| **Adaptive conformal (ACI) on the scaled range** | step 0.03 | **89.8%** | 75.0% | Feb 75.0% (p = 0.018) | 19.0 kWh | 32 |
+| Conformalised quantile boosting (CQR) | — | 87.6% | 82.1% | Aug 72.0% (p = 0.009) | 16.6 kWh | 39 |
+
+- **ACI fixes most of the overall shortfall.** After each miss the range widens a little and after each hit it narrows (Gibbs & Candès, 2021). Its step was chosen on 2009 (calibrated on 2008 errors), as the step whose monthly coverage strayed least from 90%. A step of 0 gives exactly the old range (unit test).
+- **It costs width:** the range is about 12% wider and flags 32 days instead of 44.
+- **February is still too low.** Even with ACI, 75% (21 of 28 days) is lower than chance would explain at 90% (p = 0.018), because the misses come in a run before the range has widened enough.
+- **CQR moves the problem.** February improves to 82%, but August falls to 72%, and overall coverage is still short.
+- So ACI answers the "range that adapts online" item missing in the second review, partly. Weather data would probably help February more than any range method.
+
 ![Accuracy by month](report/fig_accuracy_by_month.svg)
 ![Resident view](report/fig_resident_view.svg)
 
@@ -64,7 +96,7 @@ Forecasts each day's electricity use for one household at midnight, from its own
 - **No weather data, and public holidays don't help** (v2.4). Holidays can show up as "low" days. The reverse also happens: the day-of-year features learn past holidays, so when a holiday moves, normal days get flagged "high". Example: 25–26 Feb 2010 were flagged high because 2007 and 2008 had their lowest week around 27–28 Feb; in 2010 the dip came a week later.
 - **"Unusual" is statistical, not a fault.**
 - **The explanation shows where the change was, not why.**
-- **The 2010 test year was opened more than once.** A first version was scored on it, and the monthly coverage check was added after seeing that version's 2010 breakdown.
+- **The 2010 test year was opened more than once.** A first version was scored on it, and the monthly coverage check was added after seeing that version's 2010 breakdown. v2.5 opened it again for six more models and two more ranges; their settings were fixed on 2009 first, and the intervals are also given with a correction for the number of models.
 - **Untested with real residents.**
 
 ## Audit log
@@ -85,6 +117,8 @@ Forecasts each day's electricity use for one household at midnight, from its own
 
 **v2.4 (8 Dec 2026):** `extension.py` adds messages in euros (Eurostat prices), tests French public holidays as forecast inputs (no gain; reported), and a privacy note; the report gains a section on all three.
 
+**v2.5 (18 Dec 2026):** `more_models.py` adds random forest, extra trees, k-nearest neighbours, support vector regression, a small neural network and an average of four forecasts (none beats gradient boosting), and two ranges: adaptive conformal inference (89.8% covered, from 86.0%) and conformalised quantile regression; unit tests for the adaptive range.
+
 **v2.2 (8 Dec 2026), wording and checks after a second review (no result changed):** "scored once" removed (the test year was opened more than once); the explanation claim now says what the 30% rule checks; range shortfalls named for Aug, Oct and Nov too; the error tile labels 17.6% as MAPE; full dataset citation; the PDF carries the AI-help note; the data checksum now stops the run instead of warning; unit tests and fully pinned requirements added.
 
 ## Reproduce
@@ -95,6 +129,7 @@ cd data && unzip household_power.zip && cd ..
 .venv/bin/python analysis.py      # ~30 s; writes results/ and the figures, checks the data file's SHA-256
 .venv/bin/python checks.py        # ~15 s; second-review checks: results/checks.json
 .venv/bin/python extension.py     # ~40 s; v2.4: euros, public holidays: results/extension.json
+.venv/bin/python more_models.py   # ~30 s; v2.5: more models and ranges: results/more_models.json
 .venv/bin/python make_report.py   # builds the report (the PDF needs Google Chrome)
 ```
 Tested with Python 3.14.7; `requirements.txt` pins every package. Report numbers are read from `results/`; a few fixed wording choices (such as the 25–26 Feb example) are written in `make_report.py`. `.venv/bin/python -m pytest -q` runs the unit tests. `TEST_SCENARIOS.md` records a fresh-clone run as a new user, and what happens with missing or damaged data.

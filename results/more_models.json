@@ -1,0 +1,379 @@
+{
+ "note": "More models on the same data and split (added 18 Dec 2026). analysis.py's results don't change.",
+ "choices_on_2009": {
+  "random_forest": {
+   "settings": {
+    "min_samples_leaf": 10,
+    "max_features": 0.5
+   },
+   "val_MAE_kWh": 4.53,
+   "settings_tried": 8
+  },
+  "extra_trees": {
+   "settings": {
+    "min_samples_leaf": 10,
+    "max_features": 0.5
+   },
+   "val_MAE_kWh": 4.34,
+   "settings_tried": 8
+  },
+  "knn": {
+   "settings": {
+    "n_neighbors": 80
+   },
+   "val_MAE_kWh": 4.454,
+   "settings_tried": 4
+  },
+  "svr": {
+   "settings": {
+    "C": 0.3,
+    "epsilon": 0.1
+   },
+   "val_MAE_kWh": 4.283,
+   "settings_tried": 8
+  },
+  "mlp": {
+   "settings": {
+    "hidden_layer_sizes": [
+     16
+    ],
+    "alpha": 1.0
+   },
+   "val_MAE_kWh": 4.411,
+   "settings_tried": 9
+  },
+  "average_of_four": {
+   "val_MAE_kWh": 4.271
+  },
+  "gradient_boosting": {
+   "val_MAE_kWh": 4.548,
+   "settings": "shallow"
+  },
+  "holt_winters": {
+   "val_MAE_kWh": 4.311,
+   "alpha": 0.15,
+   "gamma": 0.05
+  },
+  "last_7_day_average": {
+   "val_MAE_kWh": 4.832
+  },
+  "aci_gamma": {
+   "chosen": 0.03,
+   "monthly_gap_by_gamma": {
+    "0.0": 0.072,
+    "0.005": 0.05,
+    "0.01": 0.041,
+    "0.02": 0.035,
+    "0.03": 0.027,
+    "0.05": 0.029
+   }
+  },
+  "cqr_correction_kWh": 0.08
+ },
+ "test_2010": {
+  "days": 274,
+  "bonferroni_level": 0.9917,
+  "models": {
+   "random_forest": {
+    "MAE_kWh": 4.05,
+    "MAPE_pct": 18.3,
+    "val_2009_MAE_kWh": 4.53,
+    "this_minus_gradient_boosting": -0.05,
+    "this_minus_gradient_boosting_ci95": [
+     -0.3,
+     0.21
+    ],
+    "this_minus_gradient_boosting_ci_bonferroni": [
+     -0.41,
+     0.29
+    ],
+    "this_minus_last_7_day_average": -0.41,
+    "this_minus_last_7_day_average_ci95": [
+     -0.76,
+     -0.09
+    ],
+    "this_minus_last_7_day_average_ci_bonferroni": [
+     -0.86,
+     0.02
+    ]
+   },
+   "extra_trees": {
+    "MAE_kWh": 4.1,
+    "MAPE_pct": 19.0,
+    "val_2009_MAE_kWh": 4.34,
+    "this_minus_gradient_boosting": -0.0,
+    "this_minus_gradient_boosting_ci95": [
+     -0.23,
+     0.23
+    ],
+    "this_minus_gradient_boosting_ci_bonferroni": [
+     -0.31,
+     0.34
+    ],
+    "this_minus_last_7_day_average": -0.36,
+    "this_minus_last_7_day_average_ci95": [
+     -0.74,
+     -0.01
+    ],
+    "this_minus_last_7_day_average_ci_bonferroni": [
+     -0.83,
+     0.11
+    ]
+   },
+   "gradient_boosting": {
+    "MAE_kWh": 4.1,
+    "MAPE_pct": 17.7,
+    "val_2009_MAE_kWh": 4.548,
+    "this_minus_last_7_day_average": -0.36,
+    "this_minus_last_7_day_average_ci95": [
+     -0.78,
+     0.08
+    ]
+   },
+   "average_of_four": {
+    "MAE_kWh": 4.12,
+    "MAPE_pct": 18.6,
+    "val_2009_MAE_kWh": 4.271,
+    "this_minus_gradient_boosting": 0.02,
+    "this_minus_gradient_boosting_ci95": [
+     -0.22,
+     0.26
+    ],
+    "this_minus_gradient_boosting_ci_bonferroni": [
+     -0.3,
+     0.35
+    ],
+    "this_minus_last_7_day_average": -0.34,
+    "this_minus_last_7_day_average_ci95": [
+     -0.59,
+     -0.09
+    ],
+    "this_minus_last_7_day_average_ci_bonferroni": [
+     -0.67,
+     -0.0
+    ]
+   },
+   "holt_winters": {
+    "MAE_kWh": 4.35,
+    "MAPE_pct": 20.2,
+    "val_2009_MAE_kWh": 4.311,
+    "this_minus_gradient_boosting": 0.25,
+    "this_minus_gradient_boosting_ci95": [
+     -0.09,
+     0.58
+    ],
+    "this_minus_last_7_day_average": -0.11,
+    "this_minus_last_7_day_average_ci95": [
+     -0.37,
+     0.15
+    ]
+   },
+   "svr": {
+    "MAE_kWh": 4.39,
+    "MAPE_pct": 18.9,
+    "val_2009_MAE_kWh": 4.283,
+    "this_minus_gradient_boosting": 0.29,
+    "this_minus_gradient_boosting_ci95": [
+     0.06,
+     0.53
+    ],
+    "this_minus_gradient_boosting_ci_bonferroni": [
+     -0.04,
+     0.6
+    ],
+    "this_minus_last_7_day_average": -0.07,
+    "this_minus_last_7_day_average_ci95": [
+     -0.49,
+     0.33
+    ],
+    "this_minus_last_7_day_average_ci_bonferroni": [
+     -0.62,
+     0.47
+    ]
+   },
+   "ridge": {
+    "MAE_kWh": 4.42,
+    "MAPE_pct": 20.2,
+    "val_2009_MAE_kWh": null,
+    "this_minus_gradient_boosting": 0.31,
+    "this_minus_gradient_boosting_ci95": [
+     0.03,
+     0.61
+    ],
+    "this_minus_last_7_day_average": -0.05,
+    "this_minus_last_7_day_average_ci95": [
+     -0.39,
+     0.3
+    ]
+   },
+   "last_7_day_average": {
+    "MAE_kWh": 4.46,
+    "MAPE_pct": 19.6,
+    "val_2009_MAE_kWh": 4.832,
+    "this_minus_gradient_boosting": 0.36,
+    "this_minus_gradient_boosting_ci95": [
+     -0.06,
+     0.8
+    ]
+   },
+   "mlp": {
+    "MAE_kWh": 4.65,
+    "MAPE_pct": 20.2,
+    "val_2009_MAE_kWh": 4.411,
+    "this_minus_gradient_boosting": 0.55,
+    "this_minus_gradient_boosting_ci95": [
+     0.24,
+     0.87
+    ],
+    "this_minus_gradient_boosting_ci_bonferroni": [
+     0.15,
+     0.95
+    ],
+    "this_minus_last_7_day_average": 0.18,
+    "this_minus_last_7_day_average_ci95": [
+     -0.22,
+     0.62
+    ],
+    "this_minus_last_7_day_average_ci_bonferroni": [
+     -0.37,
+     0.75
+    ]
+   },
+   "knn": {
+    "MAE_kWh": 4.66,
+    "MAPE_pct": 23.1,
+    "val_2009_MAE_kWh": 4.454,
+    "this_minus_gradient_boosting": 0.56,
+    "this_minus_gradient_boosting_ci95": [
+     0.13,
+     1.05
+    ],
+    "this_minus_gradient_boosting_ci_bonferroni": [
+     0.02,
+     1.23
+    ],
+    "this_minus_last_7_day_average": 0.2,
+    "this_minus_last_7_day_average_ci95": [
+     -0.3,
+     0.74
+    ],
+    "this_minus_last_7_day_average_ci_bonferroni": [
+     -0.46,
+     0.97
+    ]
+   }
+  }
+ },
+ "ranges_2010": {
+  "scaled_split_conformal (analysis.py)": {
+   "overall_pct": 86.0,
+   "by_month_pct": {
+    "1": 89.3,
+    "2": 71.4,
+    "3": 82.8,
+    "4": 93.3,
+    "5": 96.8,
+    "6": 90.0,
+    "7": 87.1,
+    "8": 80.0,
+    "9": 88.5,
+    "10": 80.6,
+    "11": 84.0
+   },
+   "worst_month": 2,
+   "worst_month_pct": 71.4,
+   "worst_month_p_this_low_if_true_90pct": 0.005,
+   "monthly_gap": 0.06,
+   "mean_width_kWh": 17.06,
+   "flags": 44
+  },
+  "aci_gamma_0.03": {
+   "overall_pct": 89.8,
+   "by_month_pct": {
+    "1": 92.9,
+    "2": 75.0,
+    "3": 96.6,
+    "4": 96.7,
+    "5": 96.8,
+    "6": 86.7,
+    "7": 87.1,
+    "8": 84.0,
+    "9": 88.5,
+    "10": 90.3,
+    "11": 92.0
+   },
+   "worst_month": 2,
+   "worst_month_pct": 75.0,
+   "worst_month_p_this_low_if_true_90pct": 0.018,
+   "monthly_gap": 0.049,
+   "mean_width_kWh": 19.04,
+   "flags": 32
+  },
+  "aci_gamma_0.01 (not chosen)": {
+   "overall_pct": 88.9,
+   "by_month_pct": {
+    "1": 92.9,
+    "2": 71.4,
+    "3": 89.7,
+    "4": 96.7,
+    "5": 96.8,
+    "6": 90.0,
+    "7": 87.1,
+    "8": 84.0,
+    "9": 88.5,
+    "10": 87.1,
+    "11": 92.0
+   },
+   "worst_month": 2,
+   "worst_month_pct": 71.4,
+   "worst_month_p_this_low_if_true_90pct": 0.005,
+   "monthly_gap": 0.046,
+   "mean_width_kWh": 19.6,
+   "flags": 35
+  },
+  "aci_gamma_0.02 (not chosen)": {
+   "overall_pct": 89.5,
+   "by_month_pct": {
+    "1": 92.9,
+    "2": 75.0,
+    "3": 93.1,
+    "4": 96.7,
+    "5": 96.8,
+    "6": 86.7,
+    "7": 87.1,
+    "8": 84.0,
+    "9": 88.5,
+    "10": 90.3,
+    "11": 92.0
+   },
+   "worst_month": 2,
+   "worst_month_pct": 75.0,
+   "worst_month_p_this_low_if_true_90pct": 0.018,
+   "monthly_gap": 0.046,
+   "mean_width_kWh": 19.71,
+   "flags": 33
+  },
+  "cqr_quantile_boosting": {
+   "overall_pct": 87.6,
+   "by_month_pct": {
+    "1": 92.9,
+    "2": 82.1,
+    "3": 89.7,
+    "4": 86.7,
+    "5": 90.3,
+    "6": 100.0,
+    "7": 93.5,
+    "8": 72.0,
+    "9": 84.6,
+    "10": 80.6,
+    "11": 88.0
+   },
+   "worst_month": 8,
+   "worst_month_pct": 72.0,
+   "worst_month_p_this_low_if_true_90pct": 0.009,
+   "monthly_gap": 0.057,
+   "mean_width_kWh": 16.6,
+   "flags": 39
+  }
+ }
+}

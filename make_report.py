@@ -82,6 +82,51 @@ EX = json.load(open(R("extension.json")))
 HO, MO = EX["holidays"], EX["money"]
 eu = lambda v: f"€{v:,.2f}"
 
+
+# v2.5 additions (results/more_models.json, from more_models.py); optional
+MMF = R("more_models.json")
+v25 = ""
+if os.path.exists(MMF):
+    MM = json.load(open(MMF))
+    T10, CH, RG = MM["test_2010"], MM["choices_on_2009"], MM["ranges_2010"]
+    NAMES = {"random_forest": "Random forest", "extra_trees": "Extra trees", "gradient_boosting": "Gradient boosting (this project)",
+             "average_of_four": "Average of gradient boosting, Holt-Winters, ridge, 7-day average", "holt_winters": "Holt-Winters",
+             "svr": "Support vector regression", "ridge": "Ridge regression", "last_7_day_average": "Average of the last 7 days",
+             "mlp": "Small neural network (MLP)", "knn": "k-nearest neighbours"}
+    rng_ = lambda ci: f"{ci[0]:+.2f} to {ci[1]:+.2f}"
+    mrows = ""
+    for k, v in T10["models"].items():
+        g = "—" if k == "gradient_boosting" else f"{v['this_minus_gradient_boosting']:+.2f} <span class=ci>({rng_(v['this_minus_gradient_boosting_ci95'])})</span>"
+        a = "—" if k == "last_7_day_average" else f"{v['this_minus_last_7_day_average']:+.2f} <span class=ci>({rng_(v['this_minus_last_7_day_average_ci95'])})</span>"
+        v9 = CH.get(k, {}).get("val_MAE_kWh")
+        mrows += (f"<tr{' class=hl' if k == 'gradient_boosting' else ''}><td>{NAMES[k]}</td><td class=n>{'' if v9 is None else f'{v9:.2f}'}</td>"
+                  f"<td class=n>{v['MAE_kWh']:.2f}</td><td>{g}</td><td>{a}</td></tr>")
+    g_best = CH["aci_gamma"]["chosen"]
+    RN = [("scaled_split_conformal (analysis.py)", "Scaled split-conformal (this project)"),
+          (f"aci_gamma_{g_best}", f"Adaptive conformal (ACI), step {g_best} chosen on 2009"),
+          ("cqr_quantile_boosting", "Conformalised quantile boosting (CQR)")]
+    MON = lambda m: datetime.date(2010, int(m), 1).strftime("%b")
+    rrows = "".join(f"<tr><td>{n}</td><td class=n>{RG[k]['overall_pct']:.1f}%</td><td class=n>{RG[k]['by_month_pct']['2' if '2' in RG[k]['by_month_pct'] else 2]:.1f}%</td>"
+                    f"<td>{MON(RG[k]['worst_month'])} {RG[k]['worst_month_pct']:.1f}% <span class=ci>(p = {RG[k]['worst_month_p_this_low_if_true_90pct']:.3f})</span></td>"
+                    f"<td class=n>{RG[k]['mean_width_kWh']:.1f}</td><td class=n>{RG[k]['flags']}</td></tr>" for k, n in RN)
+    av = T10["models"]["average_of_four"]
+    v25 = f"""
+<div class="page"></div>
+<h2 style="border-top:0;padding-top:0;margin-top:0">v2.5 (18 Dec 2026): more models and an adaptive range</h2>
+<p class="ci">Added after the results above, which don't change (<code>more_models.py</code>, <code>results/more_models.json</code>). Every setting was chosen on 2009 with models fitted on 2006–2008, then refitted on 2006–2009 and scored on 2010: one more look at the test year.</p>
+<table><tr><th>Model ({T10['days']} days where all have a forecast)</th><th class=n>MAE 2009</th><th class=n>MAE 2010</th><th>This minus gradient boosting (95%)</th><th>This minus 7-day average (95%)</th></tr>{mrows}</table>
+<ul>
+<li><b>No new model beats gradient boosting.</b> Random forest, extra trees and the average of four tie with it; the neural network, k-nearest neighbours and support vector regression are worse.</li>
+<li><b>Six new models mean more chances of a lucky win,</b> so the intervals were also widened for six comparisons (Bonferroni, {T10['bonferroni_level']*100:.1f}%). After that only the average of four still beats the 7-day average, and only just ({rng_(av['this_minus_last_7_day_average_ci_bonferroni'])} kWh).</li>
+<li><b>2009 would have picked the average of four</b> (best 2009 MAE); on 2010 it scores the same as gradient boosting: a safer choice, not a better one.</li>
+</ul>
+<table><tr><th>Range (target 90%, 2010)</th><th class=n>Covered</th><th class=n>February</th><th>Worst month</th><th class=n>Mean width kWh</th><th class=n>Days flagged</th></tr>{rrows}</table>
+<ul>
+<li><b>The adaptive range fixes most of the overall shortfall.</b> After each miss it widens a little, after each hit it narrows (Gibbs &amp; Candès, 2021). With a step of 0 it is exactly the old range (unit test).</li>
+<li><b>It costs width and changes the flags:</b> a wider range flags fewer days.</li>
+<li><b>February is still too low</b>: the misses come in a run before the range has widened enough. CQR helps February but moves the shortfall to August. Weather data would probably help February more than any range method.</li>
+</ul>"""
+
 # Second review (results/checks.json, from checks.py)
 C = json.load(open(R("checks.json")))
 B, EV, RV = C["baselines"], C["events"], C["review_points"]
@@ -272,7 +317,8 @@ Treating a holiday as a Sunday, not chosen, did slightly worse ({HO['not_chosen_
 On the ten 2010 holidays the model was too high on some (New Year's Day, Easter Monday) and too low on others (14 July, 15 August), so there is no single holiday effect to learn. The 25–26 February false alarm stays: it is not a public holiday. Official school-holiday dates for 2006–2010 could not be found in the government's open calendar (it starts in 2017), so they are not used.</p>
 <p><b>Privacy.</b> Minute-level meter data shows when people wake, cook, leave and come home, and when the home is empty: this very analysis found {RV['low_flags_with_no_kitchen_use']} low days with no kitchen use, most likely nobody home. Used for real, the forecast and the messages need only daily totals per part of the home; those should be computed on the household's own device or by the utility, only the household should see its messages, raw minute data should be kept no longer than needed, and sub-meter detail should need the household's consent. This project uses a public research dataset (UCI, CC BY 4.0) of one anonymous home.</p>
 
-<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python checks.py &amp;&amp; .venv/bin/python extension.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
+{v25}
+<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python checks.py &amp;&amp; .venv/bin/python extension.py &amp;&amp; .venv/bin/python more_models.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
 </body></html>"""
 
 open(OUT + ".html", "w").write(html)
