@@ -1,0 +1,892 @@
+{
+  "plan": "PRECON_PLAN.md",
+  "REFIT_written_on": {
+    "messages": 125,
+    "old": {
+      "everything_else": 87,
+      "no_part": 13,
+      "metered_part": 25,
+      "explains_the_alarm": 17,
+      "stood_out_and_possible": 13,
+      "explains_pct_of_named": 68.0,
+      "explains_pct_of_all": 13.6
+    },
+    "new": {
+      "everything_else": 0,
+      "no_part": 104,
+      "metered_part": 21,
+      "explains_the_alarm": 17,
+      "stood_out_and_possible": 21,
+      "explains_pct_of_named": 81.0,
+      "explains_pct_of_all": 13.6
+    },
+    "day_inside_last_8_weekdays": 33,
+    "ci95": {
+      "old_pct_of_named": [
+        47.6,
+        87.0
+      ],
+      "new_pct_of_named": [
+        56.2,
+        100.0
+      ],
+      "new_minus_old_of_named": [
+        -9.4,
+        37.8
+      ],
+      "old_pct_of_all": [
+        7.0,
+        21.1
+      ],
+      "new_pct_of_all": [
+        7.6,
+        20.5
+      ],
+      "new_minus_old_of_all": [
+        -5.5,
+        5.3
+      ]
+    },
+    "homes": {
+      "1": {
+        "used": true,
+        "days_kept": 550,
+        "days_dropped": 90,
+        "mean_daily_kWh": 11.5,
+        "metered_parts": 9,
+        "metered_share_pct": 34.2,
+        "days_with_a_range": 344,
+        "range_coverage_pct": 94.8,
+        "flagged_days": 18,
+        "messages_per_30_days": 1.6,
+        "MAE_kWh": {
+          "gradient_boosting": 2.3,
+          "last_7_day_average": 2.43
+        },
+        "gb_minus_7day_ci95": [
+          -0.47,
+          0.23
+        ]
+      },
+      "2": {
+        "used": true,
+        "days_kept": 450,
+        "days_dropped": 169,
+        "mean_daily_kWh": 11.1,
+        "metered_parts": 9,
+        "metered_share_pct": 32.2,
+        "days_with_a_range": 327,
+        "range_coverage_pct": 87.2,
+        "flagged_days": 42,
+        "messages_per_30_days": 3.9,
+        "MAE_kWh": {
+          "gradient_boosting": 3.6,
+          "last_7_day_average": 3.83
+        },
+        "gb_minus_7day_ci95": [
+          -0.63,
+          0.21
+        ]
+      },
+      "4": {
+        "used": true,
+        "days_kept": 528,
+        "days_dropped": 107,
+        "mean_daily_kWh": 9.1,
+        "metered_parts": 9,
+        "metered_share_pct": 47.4,
+        "days_with_a_range": 325,
+        "range_coverage_pct": 90.2,
+        "flagged_days": 32,
+        "messages_per_30_days": 3.0,
+        "MAE_kWh": {
+          "gradient_boosting": 1.17,
+          "last_7_day_average": 1.04
+        },
+        "gb_minus_7day_ci95": [
+          0.02,
+          0.25
+        ]
+      },
+      "5": {
+        "used": true,
+        "days_kept": 576,
+        "days_dropped": 73,
+        "mean_daily_kWh": 17.9,
+        "metered_parts": 9,
+        "metered_share_pct": 47.5,
+        "days_with_a_range": 362,
+        "range_coverage_pct": 90.9,
+        "flagged_days": 33,
+        "messages_per_30_days": 2.7,
+        "MAE_kWh": {
+          "gradient_boosting": 4.18,
+          "last_7_day_average": 4.72
+        },
+        "gb_minus_7day_ci95": [
+          -1.08,
+          0.07
+        ]
+      }
+    }
+  },
+  "PRECON_tested_on": {
+    "messages": 358,
+    "old": {
+      "everything_else": 166,
+      "no_part": 98,
+      "metered_part": 94,
+      "explains_the_alarm": 75,
+      "stood_out_and_possible": 64,
+      "explains_pct_of_named": 79.8,
+      "explains_pct_of_all": 20.9
+    },
+    "new": {
+      "everything_else": 0,
+      "no_part": 231,
+      "metered_part": 127,
+      "explains_the_alarm": 108,
+      "stood_out_and_possible": 127,
+      "explains_pct_of_named": 85.0,
+      "explains_pct_of_all": 30.2
+    },
+    "day_inside_last_8_weekdays": 137,
+    "ci95": {
+      "old_pct_of_named": [
+        54.2,
+        100.0
+      ],
+      "new_pct_of_named": [
+        78.9,
+        92.6
+      ],
+      "new_minus_old_of_named": [
+        -16.6,
+        31.6
+      ],
+      "old_pct_of_all": [
+        12.6,
+        31.0
+      ],
+      "new_pct_of_all": [
+        20.5,
+        40.0
+      ],
+      "new_minus_old_of_all": [
+        2.3,
+        16.4
+      ]
+    },
+    "homes": {
+      "1": {
+        "used": true,
+        "days_kept": 314,
+        "days_dropped": 7,
+        "mean_daily_kWh": 18.7,
+        "metered_parts": 6,
+        "metered_share_pct": 55.7,
+        "days_with_a_range": 65,
+        "range_coverage_pct": 67.7,
+        "flagged_days": 21,
+        "messages_per_30_days": 9.7,
+        "MAE_kWh": {
+          "gradient_boosting": 3.94,
+          "last_7_day_average": 2.47
+        },
+        "gb_minus_7day_ci95": [
+          0.15,
+          2.78
+        ]
+      },
+      "2": {
+        "used": true,
+        "days_kept": 336,
+        "days_dropped": 29,
+        "mean_daily_kWh": 10.4,
+        "metered_parts": 5,
+        "metered_share_pct": 41.4,
+        "days_with_a_range": 106,
+        "range_coverage_pct": 77.4,
+        "flagged_days": 24,
+        "messages_per_30_days": 6.8,
+        "MAE_kWh": {
+          "gradient_boosting": 0.99,
+          "last_7_day_average": 0.86
+        },
+        "gb_minus_7day_ci95": [
+          -0.04,
+          0.32
+        ]
+      },
+      "3": {
+        "used": true,
+        "days_kept": 278,
+        "days_dropped": 87,
+        "mean_daily_kWh": 63.2,
+        "metered_parts": 3,
+        "metered_share_pct": 38.9,
+        "days_with_a_range": 29,
+        "range_coverage_pct": 89.7,
+        "flagged_days": 3,
+        "messages_per_30_days": 3.1,
+        "MAE_kWh": {
+          "gradient_boosting": 7.9,
+          "last_7_day_average": 7.09
+        },
+        "gb_minus_7day_ci95": [
+          -2.1,
+          2.72
+        ]
+      },
+      "4": {
+        "used": true,
+        "days_kept": 351,
+        "days_dropped": 14,
+        "mean_daily_kWh": 40.5,
+        "metered_parts": 5,
+        "metered_share_pct": 45.9,
+        "days_with_a_range": 104,
+        "range_coverage_pct": 92.3,
+        "flagged_days": 8,
+        "messages_per_30_days": 2.3,
+        "MAE_kWh": {
+          "gradient_boosting": 5.9,
+          "last_7_day_average": 5.07
+        },
+        "gb_minus_7day_ci95": [
+          -0.87,
+          2.86
+        ]
+      },
+      "5": {
+        "used": true,
+        "days_kept": 302,
+        "days_dropped": 63,
+        "mean_daily_kWh": 15.3,
+        "metered_parts": 3,
+        "metered_share_pct": 68.2,
+        "days_with_a_range": 87,
+        "range_coverage_pct": 79.3,
+        "flagged_days": 18,
+        "messages_per_30_days": 6.2,
+        "MAE_kWh": {
+          "gradient_boosting": 3.7,
+          "last_7_day_average": 2.04
+        },
+        "gb_minus_7day_ci95": [
+          0.51,
+          2.99
+        ]
+      },
+      "6": {
+        "used": false,
+        "why": "too few recorded days for a range",
+        "days_kept": 193
+      },
+      "7": {
+        "used": true,
+        "days_kept": 350,
+        "days_dropped": 15,
+        "mean_daily_kWh": 24.9,
+        "metered_parts": 4,
+        "metered_share_pct": 41.5,
+        "days_with_a_range": 106,
+        "range_coverage_pct": 86.8,
+        "flagged_days": 14,
+        "messages_per_30_days": 4.0,
+        "MAE_kWh": {
+          "gradient_boosting": 4.48,
+          "last_7_day_average": 2.55
+        },
+        "gb_minus_7day_ci95": [
+          0.27,
+          4.04
+        ]
+      },
+      "8": {
+        "used": true,
+        "days_kept": 340,
+        "days_dropped": 25,
+        "mean_daily_kWh": 12.4,
+        "metered_parts": 3,
+        "metered_share_pct": 100.3,
+        "days_with_a_range": 97,
+        "range_coverage_pct": 77.3,
+        "flagged_days": 22,
+        "messages_per_30_days": 6.8,
+        "MAE_kWh": {
+          "gradient_boosting": 4.85,
+          "last_7_day_average": 3.48
+        },
+        "gb_minus_7day_ci95": [
+          -0.06,
+          3.54
+        ]
+      },
+      "9": {
+        "used": true,
+        "days_kept": 360,
+        "days_dropped": 5,
+        "mean_daily_kWh": 11.6,
+        "metered_parts": 6,
+        "metered_share_pct": 79.4,
+        "days_with_a_range": 112,
+        "range_coverage_pct": 84.8,
+        "flagged_days": 17,
+        "messages_per_30_days": 4.6,
+        "MAE_kWh": {
+          "gradient_boosting": 3.01,
+          "last_7_day_average": 2.79
+        },
+        "gb_minus_7day_ci95": [
+          -0.5,
+          0.95
+        ]
+      },
+      "10": {
+        "used": true,
+        "days_kept": 318,
+        "days_dropped": 47,
+        "mean_daily_kWh": 12.5,
+        "metered_parts": 4,
+        "metered_share_pct": 81.8,
+        "days_with_a_range": 68,
+        "range_coverage_pct": 88.2,
+        "flagged_days": 8,
+        "messages_per_30_days": 3.5,
+        "MAE_kWh": {
+          "gradient_boosting": 4.1,
+          "last_7_day_average": 3.04
+        },
+        "gb_minus_7day_ci95": [
+          0.31,
+          1.66
+        ]
+      },
+      "11": {
+        "used": true,
+        "days_kept": 330,
+        "days_dropped": 35,
+        "mean_daily_kWh": 13.2,
+        "metered_parts": 2,
+        "metered_share_pct": 67.5,
+        "days_with_a_range": 91,
+        "range_coverage_pct": 98.9,
+        "flagged_days": 1,
+        "messages_per_30_days": 0.3,
+        "MAE_kWh": {
+          "gradient_boosting": 2.18,
+          "last_7_day_average": 1.46
+        },
+        "gb_minus_7day_ci95": [
+          0.33,
+          1.12
+        ]
+      },
+      "12": {
+        "used": false,
+        "why": "only the whole home is metered"
+      },
+      "13": {
+        "used": true,
+        "days_kept": 356,
+        "days_dropped": 9,
+        "mean_daily_kWh": 13.4,
+        "metered_parts": 3,
+        "metered_share_pct": 49.5,
+        "days_with_a_range": 109,
+        "range_coverage_pct": 81.7,
+        "flagged_days": 20,
+        "messages_per_30_days": 5.5,
+        "MAE_kWh": {
+          "gradient_boosting": 2.69,
+          "last_7_day_average": 1.72
+        },
+        "gb_minus_7day_ci95": [
+          0.31,
+          1.7
+        ]
+      },
+      "14": {
+        "used": true,
+        "days_kept": 323,
+        "days_dropped": 42,
+        "mean_daily_kWh": 7.7,
+        "metered_parts": 5,
+        "metered_share_pct": 80.2,
+        "days_with_a_range": 109,
+        "range_coverage_pct": 84.4,
+        "flagged_days": 17,
+        "messages_per_30_days": 4.7,
+        "MAE_kWh": {
+          "gradient_boosting": 1.9,
+          "last_7_day_average": 2.14
+        },
+        "gb_minus_7day_ci95": [
+          -0.65,
+          0.13
+        ]
+      },
+      "15": {
+        "used": true,
+        "days_kept": 357,
+        "days_dropped": 8,
+        "mean_daily_kWh": 37.6,
+        "metered_parts": 4,
+        "metered_share_pct": 48.6,
+        "days_with_a_range": 108,
+        "range_coverage_pct": 95.4,
+        "flagged_days": 5,
+        "messages_per_30_days": 1.4,
+        "MAE_kWh": {
+          "gradient_boosting": 4.53,
+          "last_7_day_average": 4.44
+        },
+        "gb_minus_7day_ci95": [
+          -0.4,
+          0.71
+        ]
+      },
+      "16": {
+        "used": true,
+        "days_kept": 348,
+        "days_dropped": 17,
+        "mean_daily_kWh": 58.1,
+        "metered_parts": 9,
+        "metered_share_pct": 49.9,
+        "days_with_a_range": 101,
+        "range_coverage_pct": 83.2,
+        "flagged_days": 17,
+        "messages_per_30_days": 5.0,
+        "MAE_kWh": {
+          "gradient_boosting": 10.86,
+          "last_7_day_average": 10.36
+        },
+        "gb_minus_7day_ci95": [
+          -1.82,
+          3.02
+        ]
+      },
+      "17": {
+        "used": true,
+        "days_kept": 348,
+        "days_dropped": 17,
+        "mean_daily_kWh": 8.5,
+        "metered_parts": 3,
+        "metered_share_pct": 53.1,
+        "days_with_a_range": 102,
+        "range_coverage_pct": 92.2,
+        "flagged_days": 8,
+        "messages_per_30_days": 2.4,
+        "MAE_kWh": {
+          "gradient_boosting": 1.19,
+          "last_7_day_average": 0.97
+        },
+        "gb_minus_7day_ci95": [
+          -0.03,
+          0.51
+        ]
+      },
+      "18": {
+        "used": true,
+        "days_kept": 336,
+        "days_dropped": 29,
+        "mean_daily_kWh": 15.6,
+        "metered_parts": 1,
+        "metered_share_pct": 20.4,
+        "days_with_a_range": 98,
+        "range_coverage_pct": 91.8,
+        "flagged_days": 8,
+        "messages_per_30_days": 2.4,
+        "MAE_kWh": {
+          "gradient_boosting": 2.93,
+          "last_7_day_average": 2.64
+        },
+        "gb_minus_7day_ci95": [
+          -0.07,
+          0.65
+        ]
+      },
+      "19": {
+        "used": true,
+        "days_kept": 352,
+        "days_dropped": 13,
+        "mean_daily_kWh": 30.4,
+        "metered_parts": 4,
+        "metered_share_pct": 55.9,
+        "days_with_a_range": 107,
+        "range_coverage_pct": 92.5,
+        "flagged_days": 8,
+        "messages_per_30_days": 2.2,
+        "MAE_kWh": {
+          "gradient_boosting": 6.62,
+          "last_7_day_average": 6.56
+        },
+        "gb_minus_7day_ci95": [
+          -1.58,
+          1.53
+        ]
+      },
+      "20": {
+        "used": true,
+        "days_kept": 323,
+        "days_dropped": 42,
+        "mean_daily_kWh": 16.4,
+        "metered_parts": 3,
+        "metered_share_pct": 98.2,
+        "days_with_a_range": 96,
+        "range_coverage_pct": 95.8,
+        "flagged_days": 4,
+        "messages_per_30_days": 1.2,
+        "MAE_kWh": {
+          "gradient_boosting": 2.12,
+          "last_7_day_average": 1.37
+        },
+        "gb_minus_7day_ci95": [
+          0.15,
+          1.45
+        ]
+      },
+      "21": {
+        "used": true,
+        "days_kept": 343,
+        "days_dropped": 22,
+        "mean_daily_kWh": 18.1,
+        "metered_parts": 3,
+        "metered_share_pct": 37.3,
+        "days_with_a_range": 102,
+        "range_coverage_pct": 92.2,
+        "flagged_days": 8,
+        "messages_per_30_days": 2.4,
+        "MAE_kWh": {
+          "gradient_boosting": 3.12,
+          "last_7_day_average": 1.98
+        },
+        "gb_minus_7day_ci95": [
+          0.05,
+          2.38
+        ]
+      },
+      "22": {
+        "used": false,
+        "why": "only the whole home is metered"
+      },
+      "23": {
+        "used": true,
+        "days_kept": 348,
+        "days_dropped": 17,
+        "mean_daily_kWh": 23.9,
+        "metered_parts": 4,
+        "metered_share_pct": 43.2,
+        "days_with_a_range": 104,
+        "range_coverage_pct": 91.3,
+        "flagged_days": 9,
+        "messages_per_30_days": 2.6,
+        "MAE_kWh": {
+          "gradient_boosting": 3.89,
+          "last_7_day_average": 4.35
+        },
+        "gb_minus_7day_ci95": [
+          -1.35,
+          0.42
+        ]
+      },
+      "24": {
+        "used": true,
+        "days_kept": 245,
+        "days_dropped": 120,
+        "mean_daily_kWh": 10.2,
+        "metered_parts": 5,
+        "metered_share_pct": 68.4,
+        "days_with_a_range": 83,
+        "range_coverage_pct": 92.8,
+        "flagged_days": 6,
+        "messages_per_30_days": 2.2,
+        "MAE_kWh": {
+          "gradient_boosting": 4.13,
+          "last_7_day_average": 3.0
+        },
+        "gb_minus_7day_ci95": [
+          0.07,
+          2.36
+        ]
+      },
+      "25": {
+        "used": true,
+        "days_kept": 349,
+        "days_dropped": 16,
+        "mean_daily_kWh": 14.4,
+        "metered_parts": 2,
+        "metered_share_pct": 43.9,
+        "days_with_a_range": 104,
+        "range_coverage_pct": 76.0,
+        "flagged_days": 25,
+        "messages_per_30_days": 7.2,
+        "MAE_kWh": {
+          "gradient_boosting": 2.1,
+          "last_7_day_average": 1.92
+        },
+        "gb_minus_7day_ci95": [
+          -0.77,
+          1.21
+        ]
+      },
+      "26": {
+        "used": false,
+        "why": "only the whole home is metered"
+      },
+      "27": {
+        "used": false,
+        "why": "only the whole home is metered"
+      },
+      "28": {
+        "used": true,
+        "days_kept": 352,
+        "days_dropped": 13,
+        "mean_daily_kWh": 30.1,
+        "metered_parts": 1,
+        "metered_share_pct": 4.3,
+        "days_with_a_range": 105,
+        "range_coverage_pct": 79.0,
+        "flagged_days": 22,
+        "messages_per_30_days": 6.3,
+        "MAE_kWh": {
+          "gradient_boosting": 5.43,
+          "last_7_day_average": 2.79
+        },
+        "gb_minus_7day_ci95": [
+          0.75,
+          5.25
+        ]
+      },
+      "29": {
+        "used": true,
+        "days_kept": 354,
+        "days_dropped": 11,
+        "mean_daily_kWh": 23.5,
+        "metered_parts": 4,
+        "metered_share_pct": 41.4,
+        "days_with_a_range": 107,
+        "range_coverage_pct": 89.7,
+        "flagged_days": 11,
+        "messages_per_30_days": 3.1,
+        "MAE_kWh": {
+          "gradient_boosting": 6.33,
+          "last_7_day_average": 5.07
+        },
+        "gb_minus_7day_ci95": [
+          -0.32,
+          2.77
+        ]
+      },
+      "30": {
+        "used": false,
+        "why": "only the whole home is metered"
+      },
+      "31": {
+        "used": true,
+        "days_kept": 354,
+        "days_dropped": 11,
+        "mean_daily_kWh": 30.0,
+        "metered_parts": 6,
+        "metered_share_pct": 50.8,
+        "days_with_a_range": 109,
+        "range_coverage_pct": 91.7,
+        "flagged_days": 9,
+        "messages_per_30_days": 2.5,
+        "MAE_kWh": {
+          "gradient_boosting": 5.81,
+          "last_7_day_average": 7.21
+        },
+        "gb_minus_7day_ci95": [
+          -3.12,
+          0.16
+        ]
+      },
+      "32": {
+        "used": true,
+        "days_kept": 335,
+        "days_dropped": 30,
+        "mean_daily_kWh": 17.8,
+        "metered_parts": 5,
+        "metered_share_pct": 70.6,
+        "days_with_a_range": 97,
+        "range_coverage_pct": 94.8,
+        "flagged_days": 5,
+        "messages_per_30_days": 1.5,
+        "MAE_kWh": {
+          "gradient_boosting": 2.29,
+          "last_7_day_average": 2.4
+        },
+        "gb_minus_7day_ci95": [
+          -0.64,
+          0.45
+        ]
+      },
+      "33": {
+        "used": true,
+        "days_kept": 358,
+        "days_dropped": 7,
+        "mean_daily_kWh": 17.9,
+        "metered_parts": 3,
+        "metered_share_pct": 24.1,
+        "days_with_a_range": 107,
+        "range_coverage_pct": 99.1,
+        "flagged_days": 1,
+        "messages_per_30_days": 0.3,
+        "MAE_kWh": {
+          "gradient_boosting": 2.63,
+          "last_7_day_average": 2.22
+        },
+        "gb_minus_7day_ci95": [
+          -0.06,
+          1.12
+        ]
+      },
+      "34": {
+        "used": false,
+        "why": "only the whole home is metered"
+      },
+      "36": {
+        "used": true,
+        "days_kept": 348,
+        "days_dropped": 17,
+        "mean_daily_kWh": 16.3,
+        "metered_parts": 4,
+        "metered_share_pct": 53.3,
+        "days_with_a_range": 101,
+        "range_coverage_pct": 83.2,
+        "flagged_days": 17,
+        "messages_per_30_days": 5.0,
+        "MAE_kWh": {
+          "gradient_boosting": 2.0,
+          "last_7_day_average": 1.37
+        },
+        "gb_minus_7day_ci95": [
+          0.3,
+          1.01
+        ]
+      },
+      "37": {
+        "used": true,
+        "days_kept": 346,
+        "days_dropped": 19,
+        "mean_daily_kWh": 17.2,
+        "metered_parts": 4,
+        "metered_share_pct": 70.7,
+        "days_with_a_range": 103,
+        "range_coverage_pct": 83.5,
+        "flagged_days": 17,
+        "messages_per_30_days": 5.0,
+        "MAE_kWh": {
+          "gradient_boosting": 2.43,
+          "last_7_day_average": 2.21
+        },
+        "gb_minus_7day_ci95": [
+          -0.19,
+          0.65
+        ]
+      },
+      "38": {
+        "used": false,
+        "why": "too few recorded days for a range",
+        "days_kept": 240
+      },
+      "39": {
+        "used": false,
+        "why": "only the whole home is metered"
+      },
+      "40": {
+        "used": true,
+        "days_kept": 357,
+        "days_dropped": 8,
+        "mean_daily_kWh": 35.1,
+        "metered_parts": 2,
+        "metered_share_pct": 16.8,
+        "days_with_a_range": 109,
+        "range_coverage_pct": 94.5,
+        "flagged_days": 6,
+        "messages_per_30_days": 1.7,
+        "MAE_kWh": {
+          "gradient_boosting": 6.41,
+          "last_7_day_average": 5.06
+        },
+        "gb_minus_7day_ci95": [
+          0.21,
+          2.49
+        ]
+      },
+      "41": {
+        "used": false,
+        "why": "only the whole home is metered"
+      },
+      "42": {
+        "used": true,
+        "days_kept": 346,
+        "days_dropped": 19,
+        "mean_daily_kWh": 10.2,
+        "metered_parts": 3,
+        "metered_share_pct": 26.1,
+        "days_with_a_range": 99,
+        "range_coverage_pct": 99.0,
+        "flagged_days": 1,
+        "messages_per_30_days": 0.3,
+        "MAE_kWh": {
+          "gradient_boosting": 2.06,
+          "last_7_day_average": 1.21
+        },
+        "gb_minus_7day_ci95": [
+          0.55,
+          1.2
+        ]
+      }
+    }
+  },
+  "PRECON_after_the_fact_2pct_tolerance": {
+    "messages": 358,
+    "old": {
+      "everything_else": 166,
+      "no_part": 98,
+      "metered_part": 94,
+      "explains_the_alarm": 89,
+      "stood_out_and_possible": 79,
+      "explains_pct_of_named": 94.7,
+      "explains_pct_of_all": 24.9
+    },
+    "new": {
+      "everything_else": 0,
+      "no_part": 216,
+      "metered_part": 142,
+      "explains_the_alarm": 121,
+      "stood_out_and_possible": 142,
+      "explains_pct_of_named": 85.2,
+      "explains_pct_of_all": 33.8
+    },
+    "ci95": {
+      "old_pct_of_named": [
+        90.1,
+        100.0
+      ],
+      "new_pct_of_named": [
+        79.5,
+        91.8
+      ],
+      "new_minus_old_of_named": [
+        -17.2,
+        -2.7
+      ],
+      "old_pct_of_all": [
+        14.3,
+        37.0
+      ],
+      "new_pct_of_all": [
+        24.1,
+        43.4
+      ],
+      "new_minus_old_of_all": [
+        1.8,
+        16.7
+      ]
+    }
+  }
+}

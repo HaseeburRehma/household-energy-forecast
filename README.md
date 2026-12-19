@@ -166,8 +166,34 @@ Intervals resample whole weeks within these four homes.
 - Nobody has read these messages. Whether "no single appliance stands out" helps a person more than no message at all is not tested here.
 - The messages for the French house in the report above are unchanged; that house has no plug data to check a reading against.
 
+## v2.8 (19 Dec 2026): the rewritten rule tested on homes in Lahore
+`precon_check.py` (results in `results/precon_check.json` and `results/precon_check_days.csv`); the results above don't change. v2.7 rewrote the naming rule on English homes and noted that a clean test needs homes it has never seen. This is that test: [PRECON](https://doi.org/10.1145/3307772.3328317), 42 homes in Lahore, Pakistan, read once a minute from June 2018 to May 2019. [`PRECON_PLAN.md`](PRECON_PLAN.md) fixed the rules, the outcome and the data handling before any message was computed on PRECON.
+
+**New rule.** The v2.7 rule, written a second time in this script; both versions make the same choice on all 125 REFIT days. "Everything else" is never named. The metered part that moved most is named only if it covers at least 30% of the surprise, was beyond its last 8 same weekdays, and has a possible reading. Otherwise the message says that no single metered part stands out.
+
+**Outcome.** Neither rule uses it: if the named part had stayed at its usual weekday value, would the day have been inside the expected range? If yes, the part explains the alarm.
+
+| 358 messages from 31 homes, Feb to May 2019 | Old rule | New rule | New minus old (95%, resampling homes) |
+|---|---|---|---|
+| Names "everything else" | 166 | 0 | by design |
+| Names a metered part | 94 | 127 | |
+| Names a part that explains the alarm | 75 (21% of all) | 108 (30% of all) | **+2 to +16 points** |
+| Share of named parts that explain the alarm (**main outcome**) | 80% | 85% | **−17 to +32 points: not shown** |
+
+- **By the plan's own test, the new rule is not shown to be better.** When it names a part, it is not clearly right more often than the old rule.
+- **What did improve is how often a family gets a cause that fits:** 108 messages instead of 75. The old rule named "everything else" in 166 messages, sometimes when a metered part had also moved enough to explain the day. This was a secondary number in the plan.
+- **One home decides the main outcome.** In House 8 the parts add up to about 0.5% more than the main meter. That is normal meter tolerance, but the rule calls it an impossible reading, so its air-conditioner days in May did not count for either rule. With a 2% tolerance, **decided after seeing the result**, the old rule explains 89 of 94 (95%) and the new one 121 of 142 (85%), a difference of −17 to −3 points. So the new rule gives more causes that fit, but is wrong more often when it names one.
+- **The forecast does not travel to Lahore.** Gradient boosting is clearly better than the 7-day average in none of the 31 homes and clearly worse in 13. It had about eight months of history before its first scored day, and the scored days run from winter into the start of the hot season, when use climbs quickly. For a home with under a year of data, the plain 7-day average is the better choice.
+- **The range covered 88% of days** against a target of 90%, from 68% to 99% by home.
+- **137 of 358 messages (38%) flag a day inside what the home used on its last 8 same weekdays.** The new message would say so.
+- **The recordings were filled in.** The files have no gaps, but the meter lost power in outages and the files mostly repeat its last reading. Whole-home readings unchanged for 15 minutes or more are treated as not recorded (5 to 2,490 hours by home, long meter failures included).
+
+**Limits.** One city and one spring. The parts differ by home: some are rooms, some are appliances. Ten homes are left out: eight meter only the whole home and two have too few days. House 35 is missing from the archive. The outcome uses the same expected range that raised the alarm. No person has read these messages.
+
+**Data.** Nadeem, A. & Arshad, N. (2019), *PRECON: Pakistan Residential Electricity Consumption Dataset*, e-Energy '19. Files from [Open Data Pakistan](https://opendata.com.pk/dataset/precon-pakistan-residential-electricity-consumption-dataset), CC0. `results/precon_daily.csv` is derived from them.
+
 ## Limitations
-- **One household.** v2.6 checks the messages on four more homes and v2.7 rewrites them there; the forecast study itself is still one house.
+- **One household.** v2.6 checks the messages on four more homes, v2.7 rewrites them there and v2.8 tests them on 31 homes in Lahore; the forecast study itself is still one house.
 - **No weather data, and public holidays don't help** (v2.4). Holidays can show up as "low" days. The reverse also happens: the day-of-year features learn past holidays, so when a holiday moves, normal days get flagged "high". Example: 25–26 Feb 2010 were flagged high because 2007 and 2008 had their lowest week around 27–28 Feb; in 2010 the dip came a week later.
 - **"Unusual" is statistical, not a fault.**
 - **The explanation shows where the change was, not why.**
@@ -198,6 +224,8 @@ Intervals resample whole weeks within these four homes.
 
 **v2.7 (19 Dec 2026):** `message_rewrite.py` rewrites the message on the same 125 days: the reading is checked first, only an appliance that stood out is named, and the comparison is stated. Rules shaped on homes 2 and 5, committed, then run on homes 1 and 4. Messages naming an appliance that stood out on a possible reading: 13 before, 21 after; 97 say that no single appliance stands out; unit tests added. `message_check.py` gives the same output files byte for byte.
 
+**v2.8 (19 Dec 2026):** `precon_check.py` tests the v2.7 naming rule on 31 homes in Lahore, under a plan written first. Not shown to be right more often when they name a part; more messages name a part that explains the alarm (108 against 75 of 358). The forecast loses to the 7-day average there.
+
 **v2.2 (8 Dec 2026), wording and checks after a second review (no result changed):** "scored once" removed (the test year was opened more than once); the explanation claim now says what the 30% rule checks; range shortfalls named for Aug, Oct and Nov too; the error tile labels 17.6% as MAPE; full dataset citation; the PDF carries the AI-help note; the data checksum now stops the run instead of warning; unit tests and fully pinned requirements added.
 
 ## Reproduce
@@ -211,9 +239,10 @@ cd data && unzip household_power.zip && cd ..
 .venv/bin/python more_models.py   # ~2 min; v2.5: more models and ranges: results/more_models.json
 .venv/bin/python message_check.py # ~40 s; v2.6: the messages on four REFIT homes: results/message_check.json
 .venv/bin/python message_rewrite.py # ~1 min; v2.7: the messages rewritten: results/message_rewrite.json
+.venv/bin/python precon_check.py  # v2.8: old and new naming rules on 31 homes in Lahore: results/precon_check.json
 .venv/bin/python make_report.py   # builds the report (the PDF needs Google Chrome)
 ```
-Tested with Python 3.14.7; `requirements.txt` pins every package. Report numbers are read from `results/`; a few fixed wording choices (such as the 25–26 Feb example) are written in `make_report.py`. `.venv/bin/python -m pytest -q` runs the unit tests. `message_check.py` reads the committed `results/refit_daily.csv`. To rebuild that file from the raw readings, download the six `CLEAN_House*.csv` files from [Zenodo record 5063428](https://zenodo.org/records/5063428) (2.2 GB) into `data/refit/` and run `.venv/bin/python message_check.py --from-raw` (about 3 min; it checks each file's md5). `TEST_SCENARIOS.md` records a fresh-clone run as a new user, and what happens with missing or damaged data.
+Tested with Python 3.14.7; `requirements.txt` pins every package. Report numbers are read from `results/`; a few fixed wording choices (such as the 25–26 Feb example) are written in `make_report.py`. `.venv/bin/python -m pytest -q` runs the unit tests. `message_check.py` reads the committed `results/refit_daily.csv`. To rebuild that file from the raw readings, download the six `CLEAN_House*.csv` files from [Zenodo record 5063428](https://zenodo.org/records/5063428) (2.2 GB) into `data/refit/` and run `.venv/bin/python message_check.py --from-raw` (about 3 min; it checks each file's md5). `precon_check.py` reads the committed `results/precon_daily.csv`. To rebuild it, download the four PRECON archives from Open Data Pakistan (175 MB), unpack the `House*.csv` files into `data/precon/csv/` and run it with `--from-raw`. `TEST_SCENARIOS.md` records a fresh-clone run as a new user, and what happens with missing or damaged data.
 
 ## Authorship
 By Haseeb Ur Rehman. The code was written with the help of an AI coding assistant.
