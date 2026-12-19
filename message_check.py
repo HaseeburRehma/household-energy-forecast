@@ -203,7 +203,7 @@ def shares(E):
     }
 
 
-def week_block_ci(E, rng):
+def week_block_ci(E, rng, shares=shares):
     """95% intervals for shares(E), resampling whole home-weeks so that neighbouring days stay together."""
     weeks = E["house"].astype(str) + "/" + pd.to_datetime(E["date"]).dt.to_period("W").astype(str)
     groups = [g for _, g in E.groupby(weeks)]
