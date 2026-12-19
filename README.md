@@ -2,7 +2,7 @@
 
 Forecasts each day's electricity use for one household at midnight, from its own meter history. It flags days outside an expected range and says in plain words which part of the home changed. It also measures how far that forecast and range can be trusted.
 
-**Report:** [`report/Household_Energy_Report.pdf`](report/Household_Energy_Report.pdf) (8 pages, including a second-review page, the v2.5 models and the v2.6 check of the messages on other homes)
+**Report:** [`report/Household_Energy_Report.pdf`](report/Household_Energy_Report.pdf) (9 pages, including a second-review page, the v2.5 models, the v2.6 check of the messages on other homes and the v2.7 rewrite of the messages)
 
 ![Forecast against actual daily use, 2010](report/fig_forecast_2010.svg)
 
@@ -124,12 +124,50 @@ Intervals resample whole weeks within these four homes.
 - The French model's water-heater input has no counterpart in REFIT and was left out. Days with under 90% of their time recorded are dropped, as in `analysis.py`.
 - This counts what a message claims against the meters. It does not show whether a person understands the message.
 
-**Next (not done):** rewrite the messages on these findings and run the check again: say "no single appliance stands out" instead of naming "everything else", say which baseline a "high" day is compared with, and check the plug reading before naming the plug.
+**Next:** rewrite the messages on these findings and run the check again. Done in v2.7, below.
 
 **Data.** Murray, D., Stankovic, L. & Stankovic, V. (2017), *An electrical load measurements dataset of United Kingdom households from a two-year longitudinal study*, Scientific Data 4, 160122. Files from [Zenodo record 5063428](https://doi.org/10.5281/zenodo.5063428), CC BY 4.0. `results/refit_daily.csv` is derived from them (kWh per day, home and plug) and is shared under the same licence.
 
+## v2.7 (19 Dec 2026): the messages rewritten and counted again
+`message_rewrite.py` (about 1 min; results in `results/message_rewrite.json`, and the full text of every message in `results/message_rewrite_days.csv`); the results above don't change. v2.6 found three faults in the messages. This version rewrites the message for the same 125 flagged days in the same four homes and counts again. The forecast, the range and the days that get a message are unchanged. No new number is introduced: the 30% share, the 8 same weekdays and the frozen-plug rule are those of v2.6.
+
+**The three changes.**
+1. **The reading is checked first.** If the plugs together read more than the whole home, or the plug that would be named was frozen, the message says that a reading is wrong, says which plug if one was frozen, and names no cause.
+2. **Only an appliance can be named, and only if it stood out by its own plug:** it moved by at least 30% of the surprise and was beyond every one of its last 8 same weekdays. "Everything else" is never named; the message says that no single appliance stands out. An appliance is looked for even when the part of the home without a plug moved more.
+3. **The message says what the day is compared with:** the range expected for that day, and whether the home has had such a weekday in the last 8 weeks.
+
+**Order of work.** The rules were shaped on homes 2 and 5 only, the homes where the frozen plugs had been found. They were then committed without results (commit `fbb5261`) and run once on homes 1 and 4. After that run, two counts were added to the results file; the rules were not touched (`git diff fbb5261 -- message_rewrite.py` shows it).
+
+| On the same flagged days | Old message (v2.6) | New message (v2.7) |
+|---|---|---|
+| **Names an appliance that stood out, on a possible reading: all four homes** | 13 of 125 (10%) | **21 of 125 (17%)**, 95% interval 10 to 25% |
+| The same in homes 1 and 4, where no rule was shaped | 6 of 50 (12%) | **11 of 50 (22%)**, 95% interval 9 to 36% |
+| Names an appliance that was ordinary for that weekday | 6 | 0 |
+| Names "everything else" as the cause | 86 | 0 |
+| Rests on a reading that cannot be right | 7 | 0 |
+| Says that a reading is wrong, and which plug | 0 | 7 |
+| Says that no single appliance stands out | 13 | 97 |
+| Says whether the home has had such a weekday before | never | every message; 33 say it has |
+
+- **The wrong claims are gone, and that part is true by construction.** The zeros in the right-hand column are what the rules forbid, so they are not a finding. They show that the rules do what they say on all 125 days; the unit tests check the same on made-up days.
+- **Eight more messages name a real appliance.** That is 6% of all messages (95% interval 2 to 11%), 5 of the 8 in homes 1 and 4. They are days when the part without a plug moved most, but one appliance also stood out and carried at least 30% of the surprise. No good old message was lost: all 13 are kept, and a unit test checks this on 3,000 random days.
+- **Four messages in five still cannot name a cause.** 97 of 125 (78%) say that no single appliance stands out, and 62 of those add that the change is in the part of the home that has no plug. Better sentences cannot add what the meters do not measure. By home, the new message names an appliance in 4 of 18, 0 of 42, 7 of 32 and 10 of 33 messages: home 2 gets the most messages and not one of them can name an appliance.
+- **"Stood out" means for that weekday, and the message says only that.** Of the 21 named appliances, 9 were also beyond every one of their previous 28 days. The other 12 had a day like it on another weekday that month.
+- **Some named causes are small.** In home 4 a washing machine is named for 0.9 kWh, on a day 0.7 kWh above its range. The sentence is true; whether it is worth a message is a question for a person, not for the meters.
+
+**Three of the new messages, as written to `results/message_rewrite_days.csv`.**
+- Home 1, 25 Dec 2014 (v2.6 named "everything else"): "Thursday used 36.1 kWh, above the range expected for that day (11.0 to 32.2 kWh). It is also higher than each of the last 7 Thursdays on record. The electric heater used 9.7 kWh, more than on each of those Thursdays (usually 0.0)."
+- Home 5, 31 Aug 2014 (v2.6 named the tumble dryer at 47.7 kWh): "Sunday used 33.6 kWh, above the range expected for that day (6.0 to 29.8 kWh). It is also higher than each of the last 8 Sundays on record. The tumble dryer plug showed one unchanged value for 24 hours, so its reading cannot be trusted and no cause can be named."
+- Home 1, 11 Dec 2014 (v2.6 named "everything else"): "Thursday used 9.4 kWh, above the range expected for that day (3.0 to 8.7 kWh). The home has had a Thursday this high before, within the last 8 Thursdays on record. No single appliance on a plug stands out."
+
+**Limits of this version.**
+- It is the same four homes and the same days as v2.6, and the three faults were found on these homes. Homes 1 and 4 are a weak test: I had seen their v2.6 results, though not what the new rules would say there. A clean test needs REFIT's other 14 homes, which I do not have.
+- 50 messages in homes 1 and 4 give wide intervals. The gain of 8 messages is clear; its size is not.
+- Nobody has read these messages. Whether "no single appliance stands out" helps a person more than no message at all is not tested here.
+- The messages for the French house in the report above are unchanged; that house has no plug data to check a reading against.
+
 ## Limitations
-- **One household.** v2.6 checks the messages on four more homes; the forecast study itself is still one house.
+- **One household.** v2.6 checks the messages on four more homes and v2.7 rewrites them there; the forecast study itself is still one house.
 - **No weather data, and public holidays don't help** (v2.4). Holidays can show up as "low" days. The reverse also happens: the day-of-year features learn past holidays, so when a holiday moves, normal days get flagged "high". Example: 25–26 Feb 2010 were flagged high because 2007 and 2008 had their lowest week around 27–28 Feb; in 2010 the dip came a week later.
 - **"Unusual" is statistical, not a fault.**
 - **The explanation shows where the change was, not why.**
@@ -158,6 +196,8 @@ Intervals resample whole weeks within these four homes.
 
 **v2.6 (19 Dec 2026):** `message_check.py` runs the unchanged forecast setup and naming rule on four REFIT homes (125 messages): 13 name an appliance that stood out on a possible reading, 87 name "everything else", 7 rest on a frozen or impossible plug reading; unit tests added. The naming rule moved into one function, `name_part`, shared by both scripts; `analysis.py` gives the same output files byte for byte.
 
+**v2.7 (19 Dec 2026):** `message_rewrite.py` rewrites the message on the same 125 days: the reading is checked first, only an appliance that stood out is named, and the comparison is stated. Rules shaped on homes 2 and 5, committed, then run on homes 1 and 4. Messages naming an appliance that stood out on a possible reading: 13 before, 21 after; 97 say that no single appliance stands out; unit tests added. `message_check.py` gives the same output files byte for byte.
+
 **v2.2 (8 Dec 2026), wording and checks after a second review (no result changed):** "scored once" removed (the test year was opened more than once); the explanation claim now says what the 30% rule checks; range shortfalls named for Aug, Oct and Nov too; the error tile labels 17.6% as MAPE; full dataset citation; the PDF carries the AI-help note; the data checksum now stops the run instead of warning; unit tests and fully pinned requirements added.
 
 ## Reproduce
@@ -170,6 +210,7 @@ cd data && unzip household_power.zip && cd ..
 .venv/bin/python extension.py     # ~40 s; v2.4: euros, public holidays: results/extension.json
 .venv/bin/python more_models.py   # ~2 min; v2.5: more models and ranges: results/more_models.json
 .venv/bin/python message_check.py # ~40 s; v2.6: the messages on four REFIT homes: results/message_check.json
+.venv/bin/python message_rewrite.py # ~1 min; v2.7: the messages rewritten: results/message_rewrite.json
 .venv/bin/python make_report.py   # builds the report (the PDF needs Google Chrome)
 ```
 Tested with Python 3.14.7; `requirements.txt` pins every package. Report numbers are read from `results/`; a few fixed wording choices (such as the 25–26 Feb example) are written in `make_report.py`. `.venv/bin/python -m pytest -q` runs the unit tests. `message_check.py` reads the committed `results/refit_daily.csv`. To rebuild that file from the raw readings, download the six `CLEAN_House*.csv` files from [Zenodo record 5063428](https://zenodo.org/records/5063428) (2.2 GB) into `data/refit/` and run `.venv/bin/python message_check.py --from-raw` (about 3 min; it checks each file's md5). `TEST_SCENARIOS.md` records a fresh-clone run as a new user, and what happens with missing or damaged data.

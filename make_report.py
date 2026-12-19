@@ -171,6 +171,43 @@ if os.path.exists(MCF):
 </ul>
 <p class="ci">Limits: four homes in one English town, 2013–2015; plug labels are from the start of the study; “really changed” and the frozen-plug rule (1 kW unchanged for 3 hours, written after seeing the frozen days) are my definitions; this counts what a message claims against the meters, not whether a person understands it. Next, not done: rewrite the messages on these findings and run the check again.</p>"""
 
+# v2.7 additions (results/message_rewrite.json, from message_rewrite.py); optional
+MRF = R("message_rewrite.json")
+v27 = ""
+if os.path.exists(MRF):
+    MRW = json.load(open(MRF))
+    RP, RT, RCI, RTCI = MRW["pooled"], MRW["test"], MRW["pooled_ci95"], MRW["test_ci95"]
+    OLD_K, NEW_K, GAIN_K = "old_named_an_appliance_that_stood_out_on_a_possible_reading", "new_names_an_appliance_that_stood_out_on_a_possible_reading", "appliance_messages_the_old_rule_did_not_give"
+    o2n = MRW["old_to_new"]
+    r_old = lambda k: sum(o2n.get(k, {}).values())
+    r_ci = lambda ci, k: f"{ci[k + '_pct'][0]:.0f} to {ci[k + '_pct'][1]:.0f}%"
+    r_ex = {(int(r["house"]), r["date"]): r["text"] for r in csv.DictReader(open(R("message_rewrite_days.csv")))}
+    r_homes = ", ".join(f"{h[NEW_K]} of {h['messages']}" for h in MRW["homes"].values())
+    v26 = v26.replace("Next, not done: rewrite the messages on these findings and run the check again.", "Next: the messages are rewritten in v2.7, on the next page.")
+    v27 = f"""
+<div class="page"></div>
+<h2 style="border-top:0;padding-top:0;margin-top:0">v2.7 (19 Dec 2026): the messages rewritten and counted again</h2>
+<p class="ci">Added after the results above, which don't change (<code>message_rewrite.py</code>, <code>results/message_rewrite.json</code>). The same {RP['messages']} flagged days in the same four homes; the forecast, the range and the days that get a message are unchanged, and no new number is introduced. Three changes: (1) the reading is checked first, and a wrong reading is said instead of a cause; (2) only an appliance can be named, and only if it moved by at least 30% of the surprise and was beyond every one of its last 8 same weekdays, so “everything else” is never named; (3) the message says what the day is compared with. The rules were shaped on homes {MRW['design_homes'][0]} and {MRW['design_homes'][1]} only, committed without results, then run once on homes {MRW['test_homes'][0]} and {MRW['test_homes'][1]}.</p>
+<table><tr><th>On the same flagged days</th><th class=n>Old message (v2.6)</th><th class=n>New message (v2.7)</th></tr>
+<tr class=hl><td><b>Names an appliance that stood out, on a possible reading: all four homes</b></td><td class=n>{RP[OLD_K]} of {RP['messages']} ({RP[OLD_K + '_pct']:.0f}%)</td><td class=n>{RP[NEW_K]} of {RP['messages']} ({RP[NEW_K + '_pct']:.0f}%; {r_ci(RCI, NEW_K)})</td></tr>
+<tr><td>The same in homes {MRW['test_homes'][0]} and {MRW['test_homes'][1]}, where no rule was shaped</td><td class=n>{RT[OLD_K]} of {RT['messages']} ({RT[OLD_K + '_pct']:.0f}%)</td><td class=n>{RT[NEW_K]} of {RT['messages']} ({RT[NEW_K + '_pct']:.0f}%; {r_ci(RTCI, NEW_K)})</td></tr>
+<tr><td>Names an appliance that was ordinary for that weekday</td><td class=n>{r_old('named an appliance that was ordinary')}</td><td class=n>0</td></tr>
+<tr><td>Names “everything else” as the cause</td><td class=n>{r_old('named everything else')}</td><td class=n>0</td></tr>
+<tr><td>Rests on a reading that cannot be right</td><td class=n>{r_old('rested on an impossible reading')}</td><td class=n>0</td></tr>
+<tr><td>Says that a reading is wrong, and which plug</td><td class=n>0</td><td class=n>{RP['reading_messages_that_say_which_plug']}</td></tr>
+<tr><td>Says that no single appliance stands out</td><td class=n>{r_old('named nothing')}</td><td class=n>{RP['new_says_no_single_appliance_stands_out']}</td></tr>
+<tr><td>Says whether the home has had such a weekday before</td><td class=n>never</td><td class=n>every message; {RP['new_says_the_home_has_had_such_a_weekday']} say it has</td></tr>
+</table>
+<p class="ci">Intervals (95%) resample whole weeks within the homes counted.</p>
+<ul>
+<li><b>The wrong claims are gone, and that part is true by construction.</b> The zeros on the right are what the rules forbid, so they are not a finding; they show that the rules do what they say on all {RP['messages']} days.</li>
+<li><b>{RP[GAIN_K]} more messages name a real appliance</b> ({RP[GAIN_K + '_pct']:.0f}% of all messages, {r_ci(RCI, GAIN_K)}; {RT[GAIN_K]} of them in homes {MRW['test_homes'][0]} and {MRW['test_homes'][1]}). They are days when the part without a plug moved most but one appliance also stood out. {'No good old message was lost.' if RP['old_appliance_messages_lost'] == 0 else str(RP['old_appliance_messages_lost']) + ' good old messages were lost.'}</li>
+<li><b>Four messages in five still cannot name a cause.</b> {RP['new_says_no_single_appliance_stands_out']} of {RP['messages']} ({RP['new_says_no_single_appliance_stands_out_pct']:.0f}%) say that no single appliance stands out; {RP['new_says_the_change_is_in_the_part_without_a_plug']} of those add that the change is in the part of the home that has no plug. Better sentences cannot add what the meters do not measure. By home, an appliance is named in {r_homes} messages.</li>
+<li><b>“Stood out” means for that weekday, and the message says only that.</b> Of the {RP[NEW_K]} named appliances, {RP['named_appliance_also_beyond_its_last_28_days']} were also beyond every one of their previous 28 days.</li>
+</ul>
+<p class="ci"><b>Two of the new messages.</b> Home 1, 25 Dec 2014 (v2.6 named “everything else”): “{r_ex[(1, '2014-12-25')]}” Home 5, 31 Aug 2014 (v2.6 named the tumble dryer at 47.7 kWh): “{r_ex[(5, '2014-08-31')]}”</p>
+<p class="ci">Limits: the same four homes and days as v2.6, where the faults were found, so homes {MRW['test_homes'][0]} and {MRW['test_homes'][1]} are a weak test (their v2.6 results had been seen); a clean test needs REFIT's other 14 homes. {RT['messages']} messages there give wide intervals. Nobody has read these messages: whether “no single appliance stands out” helps a person more than no message is not tested.</p>"""
+
 # Second review (results/checks.json, from checks.py)
 C = json.load(open(R("checks.json")))
 B, EV, RV = C["baselines"], C["events"], C["review_points"]
@@ -363,7 +400,8 @@ On the ten 2010 holidays the model was too high on some (New Year's Day, Easter 
 
 {v25}
 {v26}
-<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python checks.py &amp;&amp; .venv/bin/python extension.py &amp;&amp; .venv/bin/python more_models.py &amp;&amp; .venv/bin/python message_check.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
+{v27}
+<p class="ci">Reproduce: <code>.venv/bin/python analysis.py &amp;&amp; .venv/bin/python checks.py &amp;&amp; .venv/bin/python extension.py &amp;&amp; .venv/bin/python more_models.py &amp;&amp; .venv/bin/python message_check.py &amp;&amp; .venv/bin/python message_rewrite.py &amp;&amp; .venv/bin/python make_report.py</code>. The data file is checked against its SHA-256; the numbers here are read from <code>results/</code>. Written by Haseeb Ur Rehman with the help of an AI coding assistant.</p>
 </body></html>"""
 
 open(OUT + ".html", "w").write(html)

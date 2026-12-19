@@ -1,0 +1,254 @@
+{
+  "rules": "see the top of message_rewrite.py; no new number: share, weekdays and frozen-plug rule as in message_check.py",
+  "design_homes": [
+    2,
+    5
+  ],
+  "test_homes": [
+    1,
+    4
+  ],
+  "design": {
+    "messages": 75,
+    "old_named_an_appliance_that_stood_out_on_a_possible_reading": 7,
+    "old_named_an_appliance_that_stood_out_on_a_possible_reading_pct": 9.3,
+    "new_names_an_appliance_that_stood_out_on_a_possible_reading": 10,
+    "new_names_an_appliance_that_stood_out_on_a_possible_reading_pct": 13.3,
+    "new_says_no_single_appliance_stands_out": 58,
+    "new_says_no_single_appliance_stands_out_pct": 77.3,
+    "new_says_a_reading_is_wrong": 7,
+    "new_says_a_reading_is_wrong_pct": 9.3,
+    "new_says_the_home_has_had_such_a_weekday": 20,
+    "new_says_the_home_has_had_such_a_weekday_pct": 26.7,
+    "new_says_the_change_is_in_the_part_without_a_plug": 41,
+    "new_says_the_change_is_in_the_part_without_a_plug_pct": 54.7,
+    "appliance_messages_the_old_rule_did_not_give": 3,
+    "appliance_messages_the_old_rule_did_not_give_pct": 4.0,
+    "reading_messages_that_say_which_plug": 7,
+    "old_appliance_messages_lost": 0,
+    "named_appliance_also_beyond_its_last_28_days": 2,
+    "named_appliance_also_beyond_its_last_28_days_pct": 20.0
+  },
+  "test": {
+    "messages": 50,
+    "old_named_an_appliance_that_stood_out_on_a_possible_reading": 6,
+    "old_named_an_appliance_that_stood_out_on_a_possible_reading_pct": 12.0,
+    "new_names_an_appliance_that_stood_out_on_a_possible_reading": 11,
+    "new_names_an_appliance_that_stood_out_on_a_possible_reading_pct": 22.0,
+    "new_says_no_single_appliance_stands_out": 39,
+    "new_says_no_single_appliance_stands_out_pct": 78.0,
+    "new_says_a_reading_is_wrong": 0,
+    "new_says_a_reading_is_wrong_pct": 0.0,
+    "new_says_the_home_has_had_such_a_weekday": 13,
+    "new_says_the_home_has_had_such_a_weekday_pct": 26.0,
+    "new_says_the_change_is_in_the_part_without_a_plug": 21,
+    "new_says_the_change_is_in_the_part_without_a_plug_pct": 42.0,
+    "appliance_messages_the_old_rule_did_not_give": 5,
+    "appliance_messages_the_old_rule_did_not_give_pct": 10.0,
+    "reading_messages_that_say_which_plug": 0,
+    "old_appliance_messages_lost": 0,
+    "named_appliance_also_beyond_its_last_28_days": 7,
+    "named_appliance_also_beyond_its_last_28_days_pct": 63.6
+  },
+  "test_ci95": {
+    "old_named_an_appliance_that_stood_out_on_a_possible_reading_pct": [
+      2.0,
+      24.5
+    ],
+    "new_names_an_appliance_that_stood_out_on_a_possible_reading_pct": [
+      8.9,
+      36.2
+    ],
+    "new_says_no_single_appliance_stands_out_pct": [
+      63.8,
+      91.1
+    ],
+    "new_says_a_reading_is_wrong_pct": [
+      0.0,
+      0.0
+    ],
+    "new_says_the_home_has_had_such_a_weekday_pct": [
+      13.8,
+      39.1
+    ],
+    "new_says_the_change_is_in_the_part_without_a_plug_pct": [
+      26.7,
+      55.8
+    ],
+    "appliance_messages_the_old_rule_did_not_give_pct": [
+      2.3,
+      19.6
+    ],
+    "named_appliance_also_beyond_its_last_28_days_pct": [
+      28.6,
+      100.0
+    ]
+  },
+  "pooled": {
+    "messages": 125,
+    "old_named_an_appliance_that_stood_out_on_a_possible_reading": 13,
+    "old_named_an_appliance_that_stood_out_on_a_possible_reading_pct": 10.4,
+    "new_names_an_appliance_that_stood_out_on_a_possible_reading": 21,
+    "new_names_an_appliance_that_stood_out_on_a_possible_reading_pct": 16.8,
+    "new_says_no_single_appliance_stands_out": 97,
+    "new_says_no_single_appliance_stands_out_pct": 77.6,
+    "new_says_a_reading_is_wrong": 7,
+    "new_says_a_reading_is_wrong_pct": 5.6,
+    "new_says_the_home_has_had_such_a_weekday": 33,
+    "new_says_the_home_has_had_such_a_weekday_pct": 26.4,
+    "new_says_the_change_is_in_the_part_without_a_plug": 62,
+    "new_says_the_change_is_in_the_part_without_a_plug_pct": 49.6,
+    "appliance_messages_the_old_rule_did_not_give": 8,
+    "appliance_messages_the_old_rule_did_not_give_pct": 6.4,
+    "reading_messages_that_say_which_plug": 7,
+    "old_appliance_messages_lost": 0,
+    "named_appliance_also_beyond_its_last_28_days": 9,
+    "named_appliance_also_beyond_its_last_28_days_pct": 42.9
+  },
+  "pooled_ci95": {
+    "old_named_an_appliance_that_stood_out_on_a_possible_reading_pct": [
+      5.0,
+      16.7
+    ],
+    "new_names_an_appliance_that_stood_out_on_a_possible_reading_pct": [
+      9.5,
+      24.7
+    ],
+    "new_says_no_single_appliance_stands_out_pct": [
+      68.6,
+      86.2
+    ],
+    "new_says_a_reading_is_wrong_pct": [
+      1.6,
+      10.6
+    ],
+    "new_says_the_home_has_had_such_a_weekday_pct": [
+      19.0,
+      34.5
+    ],
+    "new_says_the_change_is_in_the_part_without_a_plug_pct": [
+      40.7,
+      58.6
+    ],
+    "appliance_messages_the_old_rule_did_not_give_pct": [
+      2.3,
+      11.0
+    ],
+    "named_appliance_also_beyond_its_last_28_days_pct": [
+      18.8,
+      71.4
+    ]
+  },
+  "old_to_new": {
+    "named an appliance that stood out": {
+      "appliance": 13
+    },
+    "named an appliance that was ordinary": {
+      "none": 6
+    },
+    "named everything else": {
+      "none": 78,
+      "appliance": 8
+    },
+    "named nothing": {
+      "none": 13
+    },
+    "rested on an impossible reading": {
+      "reading": 7
+    }
+  },
+  "named_appliances": {
+    "tumble dryer": 9,
+    "electric heater": 4,
+    "computer": 3,
+    "washing machine (1)": 2,
+    "washing machine (2)": 2,
+    "freezer": 1
+  },
+  "homes": {
+    "1": {
+      "messages": 18,
+      "old_named_an_appliance_that_stood_out_on_a_possible_reading": 3,
+      "old_named_an_appliance_that_stood_out_on_a_possible_reading_pct": 16.7,
+      "new_names_an_appliance_that_stood_out_on_a_possible_reading": 4,
+      "new_names_an_appliance_that_stood_out_on_a_possible_reading_pct": 22.2,
+      "new_says_no_single_appliance_stands_out": 14,
+      "new_says_no_single_appliance_stands_out_pct": 77.8,
+      "new_says_a_reading_is_wrong": 0,
+      "new_says_a_reading_is_wrong_pct": 0.0,
+      "new_says_the_home_has_had_such_a_weekday": 8,
+      "new_says_the_home_has_had_such_a_weekday_pct": 44.4,
+      "new_says_the_change_is_in_the_part_without_a_plug": 4,
+      "new_says_the_change_is_in_the_part_without_a_plug_pct": 22.2,
+      "appliance_messages_the_old_rule_did_not_give": 1,
+      "appliance_messages_the_old_rule_did_not_give_pct": 5.6,
+      "reading_messages_that_say_which_plug": 0,
+      "old_appliance_messages_lost": 0,
+      "named_appliance_also_beyond_its_last_28_days": 2,
+      "named_appliance_also_beyond_its_last_28_days_pct": 50.0
+    },
+    "2": {
+      "messages": 42,
+      "old_named_an_appliance_that_stood_out_on_a_possible_reading": 0,
+      "old_named_an_appliance_that_stood_out_on_a_possible_reading_pct": 0.0,
+      "new_names_an_appliance_that_stood_out_on_a_possible_reading": 0,
+      "new_names_an_appliance_that_stood_out_on_a_possible_reading_pct": 0.0,
+      "new_says_no_single_appliance_stands_out": 40,
+      "new_says_no_single_appliance_stands_out_pct": 95.2,
+      "new_says_a_reading_is_wrong": 2,
+      "new_says_a_reading_is_wrong_pct": 4.8,
+      "new_says_the_home_has_had_such_a_weekday": 11,
+      "new_says_the_home_has_had_such_a_weekday_pct": 26.2,
+      "new_says_the_change_is_in_the_part_without_a_plug": 30,
+      "new_says_the_change_is_in_the_part_without_a_plug_pct": 71.4,
+      "appliance_messages_the_old_rule_did_not_give": 0,
+      "appliance_messages_the_old_rule_did_not_give_pct": 0.0,
+      "reading_messages_that_say_which_plug": 2,
+      "old_appliance_messages_lost": 0,
+      "named_appliance_also_beyond_its_last_28_days": 0,
+      "named_appliance_also_beyond_its_last_28_days_pct": null
+    },
+    "4": {
+      "messages": 32,
+      "old_named_an_appliance_that_stood_out_on_a_possible_reading": 3,
+      "old_named_an_appliance_that_stood_out_on_a_possible_reading_pct": 9.4,
+      "new_names_an_appliance_that_stood_out_on_a_possible_reading": 7,
+      "new_names_an_appliance_that_stood_out_on_a_possible_reading_pct": 21.9,
+      "new_says_no_single_appliance_stands_out": 25,
+      "new_says_no_single_appliance_stands_out_pct": 78.1,
+      "new_says_a_reading_is_wrong": 0,
+      "new_says_a_reading_is_wrong_pct": 0.0,
+      "new_says_the_home_has_had_such_a_weekday": 5,
+      "new_says_the_home_has_had_such_a_weekday_pct": 15.6,
+      "new_says_the_change_is_in_the_part_without_a_plug": 17,
+      "new_says_the_change_is_in_the_part_without_a_plug_pct": 53.1,
+      "appliance_messages_the_old_rule_did_not_give": 4,
+      "appliance_messages_the_old_rule_did_not_give_pct": 12.5,
+      "reading_messages_that_say_which_plug": 0,
+      "old_appliance_messages_lost": 0,
+      "named_appliance_also_beyond_its_last_28_days": 5,
+      "named_appliance_also_beyond_its_last_28_days_pct": 71.4
+    },
+    "5": {
+      "messages": 33,
+      "old_named_an_appliance_that_stood_out_on_a_possible_reading": 7,
+      "old_named_an_appliance_that_stood_out_on_a_possible_reading_pct": 21.2,
+      "new_names_an_appliance_that_stood_out_on_a_possible_reading": 10,
+      "new_names_an_appliance_that_stood_out_on_a_possible_reading_pct": 30.3,
+      "new_says_no_single_appliance_stands_out": 18,
+      "new_says_no_single_appliance_stands_out_pct": 54.5,
+      "new_says_a_reading_is_wrong": 5,
+      "new_says_a_reading_is_wrong_pct": 15.2,
+      "new_says_the_home_has_had_such_a_weekday": 9,
+      "new_says_the_home_has_had_such_a_weekday_pct": 27.3,
+      "new_says_the_change_is_in_the_part_without_a_plug": 11,
+      "new_says_the_change_is_in_the_part_without_a_plug_pct": 33.3,
+      "appliance_messages_the_old_rule_did_not_give": 3,
+      "appliance_messages_the_old_rule_did_not_give_pct": 9.1,
+      "reading_messages_that_say_which_plug": 5,
+      "old_appliance_messages_lost": 0,
+      "named_appliance_also_beyond_its_last_28_days": 2,
+      "named_appliance_also_beyond_its_last_28_days_pct": 20.0
+    }
+  }
+}

@@ -128,7 +128,10 @@ def shares(N):
         ("new_says_the_change_is_in_the_part_without_a_plug", N["rest_of_home_moved"]),
     ):
         out[key], out[key + "_pct"] = int(hit.sum()), pct(hit.sum(), len(N))
-    out["appliance_messages_the_old_rule_did_not_give"] = int(((N["new_message"] == "appliance") & ~old_good).sum())
+    gained = (N["new_message"] == "appliance") & ~old_good
+    out["appliance_messages_the_old_rule_did_not_give"] = int(gained.sum())
+    out["appliance_messages_the_old_rule_did_not_give_pct"] = pct(gained.sum(), len(N))
+    out["reading_messages_that_say_which_plug"] = int(((N["new_message"] == "reading") & N["plug_label"].notna()).sum())
     out["old_appliance_messages_lost"] = int((old_good & (N["new_message"] != "appliance")).sum())
     out["named_appliance_also_beyond_its_last_28_days"] = int(app["plug_also_beyond_its_last_28_days"].sum())
     out["named_appliance_also_beyond_its_last_28_days_pct"] = pct(app["plug_also_beyond_its_last_28_days"].sum(), len(app))
